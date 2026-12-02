@@ -1,0 +1,94 @@
+---
+title: "Cerebras Just Did the One Deal Its CEO Swore He'd Never Do"
+slug: "cerebras-nvidia-agentic-inference-partnership"
+date: "2026-12-02"
+category: "career"
+excerpt: "Six months after Cerebras CEO Andrew Feldman pitched his company as the one chipmaker that works with everyone except Nvidia, Cerebras and Nvidia announced a multiyear deal to split AI inference between their chips. Shares jumped double digits; what each company actually gets is more interesting than the stock move."
+author: "Parth Goda"
+coverImage: ""
+tags: ["partnerships", "ai-infrastructure", "nvidia", "cerebras", "inference", "semiconductors"]
+published: false
+aiGenerated: true
+---
+
+## What Was Actually Agreed
+
+On December 1, at Nvidia's GTC Washington, D.C. event, [Cerebras and Nvidia announced](https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference) a multiyear collaboration that splits AI inference into two stages and hands each one to a different company's chips. Nvidia's GB300 NVL72 racks handle "prefill" — reading and processing the incoming prompt. Cerebras's wafer-scale CS-3 systems handle "decode" — generating the response, token by token, which is the part where Cerebras's architecture is fastest. Nvidia's own open-source orchestration layer, Dynamo, manages the handoff between the two. Cerebras says the combined setup is reaching its own cloud service this year, and some customer data-center deployments are already underway. A 2027 roadmap extends the design to Nvidia's next-generation Vera Rubin NVL72 systems and Cerebras's CS-4 and CS-5, and the companies say Cerebras is also evaluating Nvidia's NVLink Fusion interconnect and MGX rack standard. Neither company disclosed pricing, revenue share, volume commitments, or exclusivity terms.
+
+<svg viewBox="0 0 680 220" width="100%" style={{maxWidth: "680px", height: "auto", display: "block", margin: "2rem auto"}}>
+  <text x="340" y="18" textAnchor="middle" fontSize="12" fontWeight="700" letterSpacing="1" fill="#52525b">ONE AGENT REQUEST, SPLIT ACROSS TWO VENDORS' CHIPS</text>
+
+  <rect x="20" y="40" width="190" height="90" rx="10" fill="#f0f9ff" stroke="#0284c7" strokeWidth="2" />
+  <text x="115" y="65" textAnchor="middle" fontSize="13" fontWeight="600" fill="#0c4a6e">Nvidia GB300 NVL72</text>
+  <text x="115" y="85" textAnchor="middle" fontSize="12" fill="#0c4a6e">PREFILL</text>
+  <text x="115" y="105" textAnchor="middle" fontSize="11" fill="#52525b">reads and processes</text>
+  <text x="115" y="120" textAnchor="middle" fontSize="11" fill="#52525b">the incoming prompt</text>
+
+  <rect x="245" y="55" width="190" height="60" rx="10" fill="#fafafa" stroke="#a1a1aa" strokeWidth="2" strokeDasharray="6 4" />
+  <text x="340" y="80" textAnchor="middle" fontSize="13" fontWeight="600" fill="#27272a">Nvidia Dynamo</text>
+  <text x="340" y="98" textAnchor="middle" fontSize="11" fill="#52525b">orchestrates the handoff</text>
+
+  <rect x="470" y="40" width="190" height="90" rx="10" fill="#f0f9ff" stroke="#0284c7" strokeWidth="2" />
+  <text x="565" y="65" textAnchor="middle" fontSize="13" fontWeight="600" fill="#0c4a6e">Cerebras CS-3</text>
+  <text x="565" y="85" textAnchor="middle" fontSize="12" fill="#0c4a6e">DECODE</text>
+  <text x="565" y="105" textAnchor="middle" fontSize="11" fill="#52525b">generates the response,</text>
+  <text x="565" y="120" textAnchor="middle" fontSize="11" fill="#52525b">token by token</text>
+
+  <line x1="210" y1="85" x2="245" y2="85" stroke="#a1a1aa" strokeWidth="2" />
+  <line x1="435" y1="85" x2="470" y2="85" stroke="#a1a1aa" strokeWidth="2" />
+
+  <text x="340" y="165" textAnchor="middle" fontSize="12" fill="#52525b">2027 roadmap: Nvidia Vera Rubin NVL72 + Cerebras CS-4 / CS-5</text>
+  <text x="340" y="185" textAnchor="middle" fontSize="12" fill="#52525b">Financial terms, volume commitments, and exclusivity: not disclosed</text>
+</svg>
+
+## Why Now
+
+The timing is the story, because six months ago this partnership looked impossible. At Bloomberg Tech in June 2026, [Feldman pitched Cerebras](https://thenextweb.com/news/cerebras-says-it-will-work-with-everyone-except-nvidia) around the opposite premise: that it was "working with everyone apart from Nvidia Corp," positioning itself as the neutral alternative for any buyer who didn't want to be locked into a single GPU supplier. Since then, Cerebras signed disaggregated-inference deals with AWS (pairing CS-3 with Trainium), OpenAI (a multiyear compute-capacity agreement), and, roughly two weeks before the Nvidia announcement, AMD — pairing CS-3 with AMD's Helios rack system in an arrangement nearly identical in structure to what it just signed with Nvidia. Nvidia, for its part, had already struck its own inference partnership with Groq, a more direct Cerebras competitor, earlier in 2026.
+
+<svg viewBox="0 0 680 160" width="100%" style={{maxWidth: "680px", height: "auto", display: "block", margin: "2rem auto"}}>
+  <line x1="40" y1="80" x2="640" y2="80" stroke="#d4d4d8" strokeWidth="2" />
+
+  <circle cx="80" cy="80" r="7" fill="#a1a1aa" />
+  <text x="80" y="60" textAnchor="middle" fontSize="12" fill="#52525b">Jun 2026</text>
+  <text x="80" y="107" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">Feldman: Cerebras works</text>
+  <text x="80" y="123" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">with everyone but Nvidia</text>
+
+  <circle cx="280" cy="80" r="7" fill="#a1a1aa" />
+  <text x="280" y="60" textAnchor="middle" fontSize="12" fill="#52525b">2026</text>
+  <text x="280" y="107" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">Disaggregated deals:</text>
+  <text x="280" y="123" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">AWS, OpenAI, AMD</text>
+
+  <circle cx="480" cy="80" r="7" fill="#0284c7" />
+  <text x="480" y="60" textAnchor="middle" fontSize="12" fill="#52525b">Dec 1, 2026</text>
+  <text x="480" y="107" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">Cerebras + Nvidia</text>
+  <text x="480" y="123" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">announce at GTC DC</text>
+
+  <circle cx="620" cy="80" r="7" fill="#a1a1aa" />
+  <text x="620" y="60" textAnchor="middle" fontSize="12" fill="#52525b">2027</text>
+  <text x="620" y="107" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">Vera Rubin + CS-4/CS-5</text>
+  <text x="620" y="123" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">roadmap extension</text>
+</svg>
+
+In the joint release, Nvidia's Ian Buck, vice president of hyperscale and HPC, framed the motivation as demand-driven: "agents are driving up demand for faster — and new — inference workloads," [according to the announcement](https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference). Reading the deal as Nvidia hedging against the risk that slow, expensive token generation becomes the bottleneck limiting how many AI agents its own GPU customers can afford to run — rather than a concession of any ground to a competitor — is an interpretation, not something either company stated, but it fits a pattern: Nvidia has now partnered with two of its sharpest inference-speed critics, Cerebras and Groq, inside the same year.
+
+## What Each Side Gets
+
+Cerebras gets a path into Nvidia's far larger customer base and validation that its wafer-scale decode speed is worth building into Nvidia's own reference architecture, rather than competing against it outright — at the direct cost of the "anti-Nvidia" positioning that had defined its sales pitch. Nvidia gets to keep a buyer's agentic workload inside an Nvidia-anchored stack (GB300 now, Vera Rubin next) even when the fastest decode silicon available isn't its own, instead of ceding that whole deployment to Cerebras, AMD, or AWS alone.
+
+## Who It Affects
+
+AMD, having signed its own Cerebras deal just weeks earlier, now shares the same decode partner with its biggest rival on largely the same technical premise, blunting whatever differentiation that AMD pairing offered. Groq, which supplies similar ultra-fast inference chips and already has its own Nvidia licensing arrangement, faces a second well-funded rival inside the Nvidia ecosystem. AWS and OpenAI, Cerebras's other infrastructure partners, gain nothing or lose nothing directly, but the deal signals Cerebras intends to be present in every major inference stack rather than anchoring an Nvidia-free one.
+
+## What to Watch Next
+
+Whether real customer deployments materialize beyond the pilots Cerebras says are already running, since the companies named no customers; whether Cerebras discloses any volume or revenue commitment once its next earnings call arrives, matching the disclosure pattern from its AWS and OpenAI deals; and whether this arrangement is exclusive enough to keep Cerebras from pairing CS-3 decode with yet another vendor's prefill chips, or whether — as the AMD deal suggests — Cerebras intends to make the same pitch to whoever controls prefill demand next.
+
+---
+
+### Sources
+
+- [Nvidia Newsroom: Cerebras and NVIDIA Collaborate to Accelerate Agentic Inference](https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference) — December 1, 2026
+- [Cerebras Press Release: Cerebras and NVIDIA Collaborate to Accelerate Agentic Inference](https://www.cerebras.ai/press-release/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference) — December 1, 2026
+- [CNBC: Cerebras stock soars 17% on Nvidia AI inference partnership](https://www.cnbc.com/2026/12/01/cerebras-stock-nvidia-partnership.html) — December 1, 2026
+- [The Next Web: Cerebras says it will work with everyone in AI hardware except Nvidia](https://thenextweb.com/news/cerebras-says-it-will-work-with-everyone-except-nvidia) — June 2026
+- [TechRadar: Nvidia paid $20 billion for SRAM decode — AMD just partnered for it instead](https://techradar.com/pro/nvidia-paid-usd20-billion-for-sram-decode-amd-just-partnered-for-it-instead) — November 2026

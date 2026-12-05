@@ -1,0 +1,88 @@
+---
+title: "AWS Just Let Anthropic's Model Leave the Cloud"
+slug: "aws-anthropic-claude-on-premises-ai-factories"
+date: "2026-12-05"
+category: "career"
+excerpt: "At re:Invent, AWS and Anthropic announced that Claude can now run inside a customer's own data center instead of AWS's cloud — the first time Anthropic has let its frontier model leave infrastructure it controls. Here's what each side is actually trading away."
+author: "Parth Goda"
+coverImage: ""
+tags: ["partnerships", "aws", "anthropic", "ai-infrastructure", "data-sovereignty"]
+published: false
+aiGenerated: true
+---
+
+## What Was Actually Agreed
+
+During AWS re:Invent (Nov. 30–Dec. 4, 2026), AWS and Anthropic [announced](https://www.aboutamazon.com/news/aws/aws-anthropic-claude-on-premises-managed-agents) that Claude — Opus, Sonnet, and Haiku — can now run inside a customer's own data center through AWS AI Factories, a dedicated, AWS-managed infrastructure product AWS first launched in December 2025 for governments and regulated industries. Coverage splits the announcement date between December 1 and 2; this piece uses December 2, the date on AWS's and SiliconANGLE's own article URLs. AWS also moved a related product, Claude Managed Agents for Amazon Bedrock, into preview.
+
+<svg viewBox="0 0 680 230" width="100%" style={{maxWidth: "680px", height: "auto", display: "block", margin: "2rem auto"}}>
+  <text x="170" y="18" textAnchor="middle" fontSize="12" fontWeight="700" letterSpacing="1" fill="#52525b">STANDARD BEDROCK (CLOUD)</text>
+  <rect x="20" y="28" width="300" height="182" rx="12" fill="#fafafa" stroke="#a1a1aa" strokeWidth="2" strokeDasharray="6 4" />
+  <text x="170" y="60" textAnchor="middle" fontSize="12" fill="#3f3f46" fontWeight="600">AWS cloud region</text>
+  <rect x="45" y="75" width="250" height="40" rx="6" fill="#ffffff" stroke="#d4d4d8" />
+  <text x="170" y="100" textAnchor="middle" fontSize="13" fill="#3f3f46">Claude via Amazon Bedrock</text>
+  <rect x="45" y="130" width="250" height="40" rx="6" fill="#ffffff" stroke="#d4d4d8" />
+  <text x="170" y="155" textAnchor="middle" fontSize="13" fill="#3f3f46">Prompts, outputs, files</text>
+  <text x="170" y="195" textAnchor="middle" fontSize="11" fill="#71717a">Data leaves customer's own facility</text>
+
+  <text x="510" y="18" textAnchor="middle" fontSize="12" fontWeight="700" letterSpacing="1" fill="#0c4a6e">NEW: AI FACTORY (ON-PREM)</text>
+  <rect x="360" y="28" width="300" height="182" rx="12" fill="#f0f9ff" stroke="#0284c7" strokeWidth="2" />
+  <text x="510" y="60" textAnchor="middle" fontSize="12" fill="#0c4a6e" fontWeight="600">Customer's own data center</text>
+  <rect x="385" y="75" width="250" height="40" rx="6" fill="#ffffff" stroke="#7dd3fc" />
+  <text x="510" y="100" textAnchor="middle" fontSize="13" fill="#0c4a6e">Claude via Bedrock, AWS-run</text>
+  <rect x="385" y="130" width="250" height="40" rx="6" fill="#ffffff" stroke="#7dd3fc" />
+  <text x="510" y="155" textAnchor="middle" fontSize="13" fill="#0c4a6e">Trainium chips or Nvidia GPUs</text>
+  <text x="510" y="195" textAnchor="middle" fontSize="11" fill="#0369a1">Inference stays inside the wall</text>
+</svg>
+
+As the diagram shows, the mechanics are straightforward: AWS deploys and runs the hardware — its own Trainium chips or Nvidia GPUs, customer's choice — inside a data center or colocation space the customer provides, isolated with Amazon's Nitro v7 layer. Inference happens there instead of in an AWS region, and both companies say neither can see the data. Undisclosed: pricing relative to cloud Bedrock, and which Claude versions or update cadence on-premises deployments get. Press coverage names Akbank, Forlex, and Petrobras as early evaluators, without direct quotes from the companies.
+
+## What Each Side Gets, and Gives Up
+
+Anthropic gets a path into the sovereign-AI and classified-workload market — banks, governments, and other regulated buyers who won't send data to a cloud region regardless of guarantees — without building that infrastructure itself. It gives up some control: this is the first deployment of Claude into an environment Anthropic doesn't itself run end-to-end, operated instead by its largest investor and compute supplier.
+
+AWS answers a specific gap: Microsoft has sold a comparable disconnected, on-premises story since February 2026 through Azure Local and Foundry Local, aimed at the same buyers. AWS gives up little — AI Factories already existed — but is now betting Anthropic's model, not one AWS trained itself, is what pulls sovereign buyers toward AWS over Microsoft or Google.
+
+## Why Now
+
+<svg viewBox="0 0 680 170" width="100%" style={{maxWidth: "680px", height: "auto", display: "block", margin: "2rem auto"}}>
+  <line x1="50" y1="85" x2="630" y2="85" stroke="#d4d4d8" strokeWidth="2" />
+
+  <circle cx="90" cy="85" r="7" fill="#a1a1aa" />
+  <text x="90" y="65" textAnchor="middle" fontSize="12" fill="#52525b">Dec 2025</text>
+  <text x="90" y="112" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">AWS launches AI</text>
+  <text x="90" y="128" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">Factories (no Claude)</text>
+
+  <circle cx="280" cy="85" r="7" fill="#a1a1aa" />
+  <text x="280" y="65" textAnchor="middle" fontSize="12" fill="#52525b">Feb 2026</text>
+  <text x="280" y="112" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">Microsoft pushes</text>
+  <text x="280" y="128" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">disconnected Sovereign Cloud</text>
+
+  <circle cx="460" cy="85" r="7" fill="#a1a1aa" />
+  <text x="460" y="65" textAnchor="middle" fontSize="12" fill="#52525b">2026</text>
+  <text x="460" y="112" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">Anthropic deepens AWS</text>
+  <text x="460" y="128" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">compute/Trainium ties</text>
+
+  <circle cx="610" cy="85" r="7" fill="#0284c7" />
+  <text x="610" y="65" textAnchor="middle" fontSize="12" fill="#52525b">Dec 2</text>
+  <text x="610" y="112" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">Claude joins</text>
+  <text x="610" y="128" textAnchor="middle" fontSize="12" fill="#27272a" fontWeight="600">AI Factories</text>
+</svg>
+
+As the timeline shows, AWS built the infrastructure a year before Anthropic's model arrived on it, and Microsoft spent the months between building a rival pitch to the same buyers. Reading this as AWS filling the one gap in its sovereign-AI pitch — a frontier model it doesn't have to train itself — is an interpretation, not something either company said, but the sequence supports it: AWS already runs much of Anthropic's compute and has invested billions in it, so adding Claude to AI Factories costs AWS little and denies Microsoft and Google a cleaner on-premises story.
+
+## Who It Affects, and What to Watch
+
+Microsoft is the most direct target: its Azure Local and Foundry Local pitch now competes against an offering backed by a model many enterprise buyers already prefer for coding and agentic work. Google Cloud and Oracle, courting the same regulated-industry and government buyers with their own sovereign-cloud offerings, face the same pressure to show a comparably capable model on-premises. Since Google also supplies Anthropic significant compute, this raises whether a similar arrangement eventually runs through Google's infrastructure too, or stays exclusive to AWS.
+
+Watch for: whether AWS and Anthropic disclose pricing and an update cadence for on-premises Claude; whether a named customer confirms a live production deployment rather than a pilot; and whether Microsoft or Google answers within months with their own frontier-model-on-premises offering.
+
+---
+
+### Sources
+
+- [AWS: AWS and Anthropic bring Claude on-premises via AI Factories](https://www.aboutamazon.com/news/aws/aws-anthropic-claude-on-premises-managed-agents) — December 2, 2026 (primary announcement)
+- [SiliconANGLE: AWS and Anthropic bring frontier AI to customers' on-premises environments](https://siliconangle.com/2026/12/02/aws-and-anthropic-bring-frontier-ai-to-customers-on-premises-environments/) — December 2, 2026
+- [The Register: AWS will let you run Claude on-prem so you don't have to trust Anthropic with your data](https://www.theregister.com/ai-and-ml/2026/12/02/aws-will-let-you-run-claude-on-prem-so-you-dont-have-to-trust-anthropic-with-your-data/5314063) — December 2, 2026
+- [TechCrunch: AWS is making Anthropic Claude available on-premises for the first time](https://techcrunch.com/2026/12/02/aws-is-making-anthropic-claude-available-on-premises-for-the-first-time) — December 2, 2026 (some aggregators date this report December 1)
+- [Microsoft: Microsoft Sovereign Cloud adds governance, productivity, and support for large AI models running securely, even when completely disconnected](https://blogs.microsoft.com/blog/2026/02/24/microsoft-sovereign-cloud-adds-governance-productivity-and-support-for-large-ai-models-securely-running-even-when-completely-disconnected/) — February 24, 2026

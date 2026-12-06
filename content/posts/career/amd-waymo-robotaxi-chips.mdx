@@ -1,0 +1,65 @@
+---
+title: "Waymo Just Told Nvidia It's Not the Only Chip in the Car"
+slug: "amd-waymo-robotaxi-chips"
+date: "2026-12-06"
+category: "career"
+excerpt: "AMD was already a footnote in Waymo's August supplier list. On December 1, it became a named, multiyear partner for the chips that actually drive the car — the clearest sign yet that Waymo is building its compute stack to never depend on one vendor."
+author: "Parth Goda"
+coverImage: ""
+tags: ["partnerships", "semiconductors", "amd", "waymo", "autonomous-vehicles", "nvidia"]
+published: false
+aiGenerated: true
+---
+
+## What Was Actually Agreed
+
+On December 1, [Waymo announced](https://waymo.com/blog/2026/12/waymoxamd/) a multiyear partnership with AMD to supply embedded x86 processors for its autonomous driving platform. The chips handle perception, planning, and real-time vehicle control onboard — not the cloud-side training that happens in a data center. Waymo's VP of engineering, Satish Jeyachandran, called AMD "a world-class computing solution provider" that gives Waymo "the powerful building blocks needed to support the Waymo Driver"; AMD's Salil Raje, who runs its Embedded unit, said the companies are "providing the processing power to make daily travel safer and more accessible." Neither side disclosed pricing, volume, or which specific AMD chips are involved.
+
+This isn't AMD's introduction to Waymo. In an August 20 blog post unveiling its first custom 5-nanometer ASIC, [Waymo named AMD](https://www.techrepublic.com/article/news-waymo-custom-ai-chips-robotaxis/) alongside Nvidia, Micron, Samsung, Sandisk, Socionext, and TSMC as suppliers in what it called a "heterogeneous" compute system — its own silicon handling front-end sensor processing, outside chips handling everything else. December 1 turned one line in a supplier list into a named, dedicated partnership with its own press release and matching stock pop: AMD shares rose about 8% that day.
+
+<svg viewBox="0 0 680 230" width="100%" style={{maxWidth: "680px", height: "auto", display: "block", margin: "2rem auto"}}>
+  <text x="170" y="18" textAnchor="middle" fontSize="12" fontWeight="700" letterSpacing="1" fill="#0c4a6e">WAYMO'S COMPUTE STACK</text>
+  <rect x="20" y="28" width="300" height="182" rx="12" fill="#f0f9ff" stroke="#0284c7" strokeWidth="2" />
+  <rect x="35" y="45" width="270" height="34" rx="6" fill="#ffffff" stroke="#7dd3fc" />
+  <text x="170" y="67" textAnchor="middle" fontSize="12" fill="#0c4a6e" fontWeight="600">Waymo 5nm ASIC — sensor ingest</text>
+  <rect x="35" y="87" width="270" height="34" rx="6" fill="#ffffff" stroke="#7dd3fc" />
+  <text x="170" y="109" textAnchor="middle" fontSize="12" fill="#0c4a6e" fontWeight="600">AMD x86 — perception, planning, control</text>
+  <rect x="35" y="129" width="270" height="34" rx="6" fill="#ffffff" stroke="#7dd3fc" />
+  <text x="170" y="151" textAnchor="middle" fontSize="12" fill="#0c4a6e" fontWeight="600">Nvidia — GPU acceleration</text>
+  <rect x="35" y="171" width="270" height="34" rx="6" fill="#ffffff" stroke="#7dd3fc" />
+  <text x="170" y="193" textAnchor="middle" fontSize="12" fill="#0c4a6e" fontWeight="600">Micron, Samsung, TSMC — memory, fab</text>
+
+  <text x="510" y="18" textAnchor="middle" fontSize="12" fontWeight="700" letterSpacing="1" fill="#52525b">NOT A NAMED SUPPLIER</text>
+  <rect x="360" y="28" width="300" height="182" rx="12" fill="#fafafa" stroke="#a1a1aa" strokeWidth="2" strokeDasharray="6 4" />
+  <rect x="395" y="45" width="230" height="34" rx="6" fill="#ffffff" stroke="#d4d4d8" />
+  <text x="510" y="67" textAnchor="middle" fontSize="12" fill="#3f3f46">Intel / Mobileye</text>
+  <rect x="395" y="97" width="230" height="60" rx="6" fill="#ffffff" stroke="#d4d4d8" />
+  <text x="510" y="118" textAnchor="middle" fontSize="11" fill="#52525b">historically the dominant</text>
+  <text x="510" y="134" textAnchor="middle" fontSize="11" fill="#52525b">supplier of AV chips to</text>
+  <text x="510" y="150" textAnchor="middle" fontSize="11" fill="#52525b">other carmakers</text>
+</svg>
+
+## Why Now
+
+Waymo is scaling past 15 U.S. cities, and every added vehicle multiplies the cost and supply-chain risk of leaning on any single chipmaker. Spreading onboard compute across its own ASIC, Nvidia, and now a named AMD deal is Waymo's hedge against that — the same logic that has pushed large AI buyers elsewhere to multi-source silicon rather than bind themselves to one vendor's price and supply schedule. For AMD, the timing serves a different need: its Embedded unit is roughly 8% of revenue, nowhere near the Instinct GPUs it sells against Nvidia in data centers, and a marquee logo in autonomous vehicles buys it relevance in a category Nvidia and Intel's Mobileye have dominated.
+
+## What Each Side Gets
+
+Waymo gets a credible, named alternative supplier for safety-critical onboard compute without giving up its own ASIC or its Nvidia relationship — optionality, not replacement. AMD gets a visible foothold in autonomous driving and a stock-moving headline, but no disclosed volume commitment and no exclusivity; this is reputational leverage more than a proven revenue line yet.
+
+## Who It Affects
+
+Nvidia's position isn't threatened by this specific deal — it remains a named part of Waymo's stack — but the spotlight it once had as Waymo's most-discussed silicon partner is now shared. [Analysts argue](https://www.fool.com/investing/2026/12/01/amd-s-waymo-deal-is-a-bigger-than-it-looks/) the sharper blow lands on Intel's Mobileye, long the default AV chip supplier to traditional automakers, now watching a leading robotaxi operator publicly diversify away from that model. Other AV operators — Zoox, Tesla's vertically integrated FSD stack, and whoever eventually replaces Cruise — are watching whether Waymo's multi-vendor approach becomes the industry default or stays a Waymo-specific hedge.
+
+## What to Watch Next
+
+AMD's Embedded segment revenue in coming quarters will show whether this is symbolic or material. Watch also for whether Waymo names which AMD chips, and which vehicle generation, actually ship with them — the December 1 announcement specified neither — and whether Nvidia's share of Waymo's stack grows or shrinks as the fleet scales, which would reveal whether this was a hedge or the start of a handoff.
+
+---
+
+### Sources
+
+- [Waymo: Waymo Selects AMD to Help Power Autonomous Driving Compute at Scale](https://waymo.com/blog/2026/12/waymoxamd/) — primary announcement, December 1, 2026
+- [TechRepublic: Alphabet's Waymo Unveils Custom Silicon to Power Its Next-Gen Robotaxis](https://www.techrepublic.com/article/news-waymo-custom-ai-chips-robotaxis/) — August 20, 2026, on the original supplier list naming AMD, Nvidia, and others
+- [HotHardware: AMD Steers Into Multiyear Waymo Deal To Drive Robotaxis With x86 Chips](https://hothardware.com/news/amd-multiyear-waymo-deal-drive-robotaxis-x86-chips) — December 2026
+- [The Motley Fool: AMD's Waymo Deal Is Bigger Than It Looks](https://www.fool.com/investing/2026/12/01/amd-s-waymo-deal-is-a-bigger-than-it-looks/) — December 1, 2026

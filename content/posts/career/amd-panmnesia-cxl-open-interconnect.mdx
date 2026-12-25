@@ -1,0 +1,60 @@
+---
+title: "AMD Joins a Korean Startup's Push for an Open Alternative to Nvidia's Interconnect Lock-In"
+slug: "amd-panmnesia-cxl-open-interconnect"
+date: "2026-12-25"
+category: "career"
+excerpt: "On December 23, AMD agreed to work with Panmnesia, a four-year-old Korean startup, on pairing its EPYC server chips with an open memory-pooling switch. It's the fourth major partner Panmnesia has signed in 2026, and together they're building the closest thing to an open counterweight to Nvidia's proprietary interconnect stack."
+author: "Parth Goda"
+coverImage: ""
+tags: ["partnerships", "semiconductors", "ai-infrastructure", "data-centers", "amd", "panmnesia", "cxl"]
+published: false
+aiGenerated: true
+---
+
+## What Was Actually Agreed
+
+On December 23, [Panmnesia announced it will collaborate with AMD](https://www.techpowerup.com/356077/panmnesia-collaborates-with-amd-to-advance-cxl-based-ai-data-centers) on Compute Express Link (CXL)-based memory expansion for AI data centers. The plan: pair Panmnesia's PCIe 6.4-CXL 3.2 Fusion Switch — currently pre-release silicon, not a shipping product — with AMD's 6th Gen EPYC 9006-series processors, so a single CXL memory pool can stretch across multiple server racks instead of stopping at one server's edge. The switch's Port-Based Routing lets operators wire CPUs, memory expanders, and accelerators into whatever topology a given workload needs. AMD's Raghu Nambiar, corporate VP of Data Center Ecosystems and Solutions, framed the rationale plainly: "As AI workloads grow, customers need greater flexibility in how they scale and use memory across their infrastructure." Neither company disclosed deal terms, and the release itself is cautious, saying only that the two "will continue to explore various opportunities for collaboration" — this is an exploratory technical partnership, not a signed commercial contract with milestones.
+
+<svg viewBox="0 0 680 230" width="100%" style={{maxWidth: "680px", height: "auto", display: "block", margin: "2rem auto"}}>
+  <text x="170" y="18" textAnchor="middle" fontSize="12" fontWeight="700" letterSpacing="1" fill="#0c4a6e">PANMNESIA'S 2026 PARTNERS</text>
+  <rect x="20" y="28" width="300" height="182" rx="12" fill="#f0f9ff" stroke="#0284c7" strokeWidth="2" />
+  <rect x="35" y="45" width="270" height="30" rx="6" fill="#ffffff" stroke="#7dd3fc" />
+  <text x="170" y="65" textAnchor="middle" fontSize="13" fill="#0c4a6e" fontWeight="600">SK Telecom — Mar 2026</text>
+  <rect x="35" y="83" width="270" height="30" rx="6" fill="#ffffff" stroke="#7dd3fc" />
+  <text x="170" y="103" textAnchor="middle" fontSize="13" fill="#0c4a6e" fontWeight="600">Meta — Jun &amp; Sep 2026</text>
+  <rect x="35" y="121" width="270" height="30" rx="6" fill="#ffffff" stroke="#7dd3fc" />
+  <text x="170" y="141" textAnchor="middle" fontSize="13" fill="#0c4a6e" fontWeight="600">Intel Korea — Nov 2026</text>
+  <rect x="35" y="159" width="270" height="30" rx="6" fill="#ffffff" stroke="#7dd3fc" />
+  <text x="170" y="179" textAnchor="middle" fontSize="13" fill="#0c4a6e" fontWeight="600">AMD — Dec 2026</text>
+
+  <text x="510" y="18" textAnchor="middle" fontSize="12" fontWeight="700" letterSpacing="1" fill="#52525b">BUILDING ITS OWN FABRIC</text>
+  <rect x="360" y="28" width="300" height="182" rx="12" fill="#fafafa" stroke="#a1a1aa" strokeWidth="2" strokeDasharray="6 4" />
+  <rect x="395" y="83" width="230" height="30" rx="6" fill="#ffffff" stroke="#d4d4d8" />
+  <text x="510" y="103" textAnchor="middle" fontSize="13" fill="#3f3f46">Nvidia (NVLink)</text>
+</svg>
+
+## Why Now
+
+As the diagram above shows, AMD is the fourth significant partner Panmnesia has signed this year, not the first. [SK Telecom signed on in March 2026](https://www.businesswire.com/news/home/20260303766726/en/SK-Telecom-and-Panmnesia-Sign-Partnership-to-Innovate-AI-Data-Center-Architecture-Enhancing-Cost-Efficiency-and-Performance) to cut AI data center costs with CXL. Meta worked with Panmnesia twice — [in June on fabric switching that repurposes older DRAM](https://www.blocksandfiles.com/architecture/2026/06/26/panmnesia-boosts-cxl-scale-with-fabric-switching-meta-repurposes-old-dram-with-cxl/5263151) and [in September on a single-chip view of CXL-based data centers](https://www.blocksandfiles.com/architecture/2026/09/09/panmnesia-and-meta-take-single-chip-cxl-based-view-of-ai-datacenters/5295213). Then, on November 12, [Panmnesia signed an MOU with Intel Korea](https://www.etnews.com/20261112000299) at Intel AI Summit Seoul, covering a phased path from interoperability validation to rack-scale reference architectures, and joined Intel's K-AI Full Stack Alliance. AMD is the next leg, not a special case. Each deal adds a different chipmaker or cloud operator to a CXL ecosystem that, taken together, is starting to look like a credible open alternative to any single vendor's proprietary interconnect — with Nvidia's NVLink the implicit target, since Nvidia has built its AI dominance partly on keeping GPU-to-memory and GPU-to-GPU bandwidth inside its own stack.
+
+## What Each Side Gets — and the Catch
+
+Panmnesia, a four-year-old company spun out of KAIST research with roughly $80 million raised since 2022, gets validation from a second major x86 server vendor and a path onto AMD's EPYC install base — credibility that's hard for a startup to buy. AMD gets to offer customers an open, standards-based story for scaling memory without building competing interconnect IP itself, which costs it nothing but engineering time at this stage. Reading this as a coordinated campaign against Nvidia is an interpretation, not something either company stated, and it has a real technical limit: analysts and AMD's own earlier framing have described CXL as suited to memory pooling and expansion, while NVLink is built for direct accelerator-to-accelerator bandwidth — different jobs more than head-to-head substitutes, a distinction [SemiAnalysis argued at length](https://www.semianalysis.com/p/cxl-is-dead-in-the-ai-era) when it wrote that CXL wasn't the right fit for AI accelerator interconnects. If that holds, CXL pooling and NVLink could coexist in the same rack rather than one displacing the other.
+
+## Who It Affects and What to Watch Next
+
+Intel, having signed its own Panmnesia MOU a month earlier, shows the startup isn't picking sides — a posture that should reassure hyperscalers wary of new lock-in while they're trying to escape old lock-in. Samsung and SK Hynix, which have their own CXL device roadmaps, gain another reason customers might demand CXL support. Watch for three things: whether Panmnesia's Fusion Switch moves from pre-release silicon to a named production deployment; whether any hyperscaler actually runs AMD EPYC plus Panmnesia's switch in production racks rather than a lab demo; and whether Nvidia responds by opening any part of NVLink or simply out-executing on its own closed fabric regardless.
+
+---
+
+### Sources
+
+- [TechPowerUp: Panmnesia Collaborates With AMD to Advance CXL-Based AI Data Centers](https://www.techpowerup.com/356077/panmnesia-collaborates-with-amd-to-advance-cxl-based-ai-data-centers) — December 23, 2026
+- [Panmnesia press release via BusinessWire](https://www.businesswire.com/news/home/20261223299225/en/) — December 23, 2026
+- [Wccftech: AMD, Panmnesia Team Up On CXL 3.2 Multi-Rack Memory Pooling](https://wccftech.com/amd-panmnesia-cxl-3-2-multi-rack-memory-pooling/) — December 23, 2026
+- [ETNews: Panmnesia and Intel Korea form CXL alliance](https://www.etnews.com/20261112000299) — November 12, 2026
+- [StorageNewsletter: Panmnesia to Accelerate CXL Server Adoption in AI Data Centers with Ecosystem Partner](https://www.storagenewsletter.com/2026/11/13/panmnesia-to-accelerate-cxl-server-adoption-in-ai-data-centers-with-ecosystem-partner) — November 13, 2026
+- [BusinessWire: SK Telecom and Panmnesia Sign Partnership to Innovate AI Data Center Architecture](https://www.businesswire.com/news/home/20260303766726/en/SK-Telecom-and-Panmnesia-Sign-Partnership-to-Innovate-AI-Data-Center-Architecture-Enhancing-Cost-Efficiency-and-Performance) — March 3, 2026
+- [Blocks and Files: Panmnesia boosts CXL scale with fabric switching, Meta repurposes old DRAM with CXL](https://www.blocksandfiles.com/architecture/2026/06/26/panmnesia-boosts-cxl-scale-with-fabric-switching-meta-repurposes-old-dram-with-cxl/5263151) — June 26, 2026
+- [Blocks and Files: Panmnesia and Meta take single-chip CXL-based view of AI datacenters](https://www.blocksandfiles.com/architecture/2026/09/09/panmnesia-and-meta-take-single-chip-cxl-based-view-of-ai-datacenters/5295213) — September 9, 2026
+- [SemiAnalysis: CXL Is Dead In The AI Era](https://www.semianalysis.com/p/cxl-is-dead-in-the-ai-era) — March 16, 2024 (background on CXL vs. accelerator-interconnect fabrics)

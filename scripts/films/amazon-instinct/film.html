@@ -1,0 +1,110 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../studio.css" />
+<canvas id="c"></canvas>
+<div id="ui"></div>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import { RB, T, V, clamp, ease, lerp, run, seg, studio } from "../studio.js";
+const { PI } = Math;
+
+const arch = (w, h) => { const s = new T.Path(); s.moveTo(-w, 0); s.lineTo(-w, h); s.absarc(0, h, w, PI, 0, true); s.lineTo(w, 0); return s; };
+function wall(S, w, h) {
+  const { porcelain, gold } = S.mats, s = new T.Shape();
+  s.moveTo(-14, 0); s.lineTo(14, 0); s.lineTo(14, 6.4); s.lineTo(-14, 6.4);
+  s.holes.push(arch(w, h));
+  const geo = new T.ExtrudeGeometry(s, { depth: 0.7, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 4, curveSegments: 64 });
+  S.mesh(geo, porcelain, 0, 0, -0.7);
+  const pts = [V(-w, 0, 0.04), V(-w, h * 0.5, 0.04), V(-w, h, 0.04), ...Array.from({ length: 31 }, (_, i) => V(-Math.cos((i / 30) * PI) * w, h + Math.sin((i / 30) * PI) * w, 0.04)), V(w, h * 0.5, 0.04), V(w, 0, 0.04)];
+  S.mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 220, 0.035, 12), gold);
+}
+function ball(S, r, m, trim) {
+  const g = new T.Group();
+  S.scene.add(g);
+  S.mesh(new T.SphereGeometry(r, 96, 64), m, 0, 0, 0, g);
+  S.mesh(new T.TorusGeometry(r * 1.004, r * 0.016, 12, 128), trim, 0, 0, 0, g).rotation.y = 0.5;
+  g.position.y = r;
+  return { g, roll: (x, z) => { g.position.set(x, r, z); g.rotation.set(z / r, 0, -x / r); } };
+}
+
+run({
+  1: {
+    D: 11,
+    poster: 6.6,
+    setup() {
+      const S = studio(), { gold, steel, lacquer } = S.mats;
+      const caps = S.captions([["In September, Amazon<br>shut out Meta’s shopping agent.", 0.4, 3.7], ["In December, it let in a<br>startup’s agent, Instinct.", 4.3, 7.4], ["Instinct can recommend.<br>Only Amazon can sell.", 7.9, 10.8]]);
+      wall(S, 1.15, 2.15);
+      const doors = [-1, 1].map((d) => {
+        const s = new T.Shape();
+        s.moveTo(0, 0); s.lineTo(d * 1.2, 0); s.lineTo(d * 1.2, 2.15); s.absarc(0, 2.15, 1.2, d > 0 ? 0 : PI, PI / 2, d < 0); s.lineTo(0, 0);
+        const o = S.mesh(new T.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: false, curveSegments: 48 }), lacquer, 0, 0, -0.45);
+        S.mesh(new T.CylinderGeometry(0.022, 0.022, 0.7, 20), gold, d * 0.14, 1.35, 0.13, o);
+        return o;
+      });
+      const muse = ball(S, 0.95, S.mat("#8b8e94", { metalness: 0.7, roughness: 0.28 }), S.mats.graphite), instinct = ball(S, 0.42, gold, lacquer);
+      S.plinth(0, -4.6, 1.25, 0.8);
+      const parcel = new T.Group();
+      parcel.position.set(0, 1.26, -4.6);
+      S.scene.add(parcel);
+      S.mesh(new RB(0.95, 0.7, 0.75, 5, 0.03), lacquer, 0, 0.35, 0, parcel);
+      S.mesh(new RB(0.11, 0.715, 0.765, 3, 0.01), gold, 0, 0.35, 0, parcel);
+      S.mesh(new RB(0.965, 0.715, 0.11, 3, 0.01), gold, 0, 0.35, 0, parcel);
+      const tags = [S.label("Meta’s Muse", V(0, 0, 0), "color:#3c3e43"), S.label("Instinct", V(0, 0, 0), "color:#3c3e43")];
+      return (t) => {
+        const come = ease(seg(t, 0.3, 2)), leave = ease(seg(t, 2.7, 4.3));
+        muse.roll(lerp(lerp(-7.5, 0, come), 8.5, leave), lerp(3.4, lerp(1.35, 2.4, leave), come));
+        muse.g.visible = t < 4.4;
+        const open = ease(seg(t, 5.3, 6.3));
+        doors.forEach((o, i) => (o.position.x = (i ? 1 : -1) * 1.22 * open));
+        const a = ease(seg(t, 3.9, 5.6)), b = ease(seg(t, 6, 8.2));
+        instinct.roll(lerp(lerp(-7.5, 0, a), -0.55, b * b), lerp(lerp(3.2, 1.5, a), -3.1, b));
+        instinct.g.visible = t > 3.8;
+        tags[0].at.copy(muse.g.position).add(V(0, -0.95, 1.25));
+        tags[1].at.copy(instinct.g.position).add(V(0, -0.42, 0.85));
+        tags[0].el.style.opacity = ease(seg(t, 1.2, 2)) * (1 - ease(seg(t, 2.8, 3.5)));
+        tags[1].el.style.opacity = ease(seg(t, 4.8, 5.5)) * (1 - ease(seg(t, 6.2, 6.9)));
+        const m = ease(seg(t, 6.6, 9.8));
+        S.aim.set(0, 1.5, 0);
+        S.shoot(V(lerp(-1.6, 0, ease(seg(t, 0, 8))), lerp(3.4, 2.3, m), lerp(15.5, 11.8, m)), V(0, lerp(2.35, 2.55, m), lerp(0, -1.5, m)), 0.07, Math.max(1 - ease(seg(t, 0, 0.5)), ease(seg(t, 10.5, 11))));
+        caps(t);
+        tags.forEach((f) => f());
+      };
+    },
+  },
+  2: {
+    D: 8,
+    setup() {
+      const S = studio({ dark: true }), { steel, gold, lacquer } = S.mats;
+      const rows = [-6.1, -4.4, -2.7, -1.0], front = 2.6, gate = 1.6, grey = S.mat("#64676d", { metalness: 0.6, roughness: 0.32 });
+      const inbound = rows.map((z) => S.thread([[-2.7, 0.1, z], [-1.2, 0.1, z], [gate - 0.12, 0.1, z]]));
+      rows.forEach((z) => S.mesh(new T.SphereGeometry(0.42, 72, 48), grey, -3.15, 0.42, z));
+      const glass = S.mat("#aeb6c2", { metalness: 0, roughness: 0.05, transparent: true, opacity: 0.16, clearcoat: 1 });
+      const pane = S.mesh(new RB(0.06, 0.95, 6.6, 3, 0.02), glass, gate, 0.48, -3.3);
+      pane.castShadow = false;
+      S.mesh(new RB(0.09, 0.05, 6.6, 3, 0.02), steel, gate, 0.97, -3.3);
+      S.mesh(new RB(0.09, 0.05, 6.6, 3, 0.02), steel, gate, 0.03, -3.3);
+      const posts = [front - 0.95, front + 0.95];
+      posts.forEach((z) => S.mesh(new RB(0.1, 1.9, 0.1, 4, 0.03), gold, gate, 0.95, z));
+      S.mesh(new RB(0.1, 0.1, 2.0, 4, 0.03), gold, gate, 1.9, front);
+      S.mesh(new T.SphereGeometry(0.62, 96, 64), gold, -3.6, 0.62, front);
+      const direct = S.thread([[-2.95, 0.13, front], [3.9, 0.13, front]], gold, 0.05);
+      S.mesh(new RB(1.7, 1.7, 1.7, 8, 0.08), lacquer, 4.8, 0.85, front);
+      S.mesh(new RB(1.73, 0.05, 1.73, 4, 0.02), gold, 4.8, 1.2, front);
+      const beads = inbound.map(() => [S.bead(), S.bead()]), sent = [0, 1, 2, 3].map(() => S.bead(0.1, 0.7));
+      const muted = "color:#b4b6bc";
+      const labels = [...["Meta’s Muse", "ChatGPT", "Gemini", "Perplexity"].map((x, i) => S.label(x, V(-3.8, 0.35, rows[i]), `${muted};transform:translate(-100%,-50%)`)), S.label("Instinct", V(-3.6, 0, front + 1.15)), S.label("Amazon", V(4.95, 2.1, front - 0.7))];
+      S.text("Most AI shoppers are still blocked.", "top:30px;font-size:33px;color:#b4b6bc");
+      S.text("Instinct gets in, on Amazon’s terms.", "bottom:34px;font-size:38px");
+      return (t) => {
+        const u = t / 8, sway = Math.sin(u * 2 * PI);
+        beads.forEach((pair, i) => pair.forEach((o, j) => S.travel(o, inbound[i], (u * 2 + j / 2 + i * 0.13) % 1)));
+        sent.forEach((o, j) => S.travel(o, direct, (u * 2 + j / 4) % 1, 0.1));
+        S.aim.set(0, 0, 0);
+        S.shoot(V(sway * 0.7, 15.2, 20.5), V(0.05, 0.35, -0.75), 0.1);
+        labels.forEach((f) => f());
+      };
+    },
+  },
+});
+</script>

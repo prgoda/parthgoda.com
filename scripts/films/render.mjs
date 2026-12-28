@@ -1,5 +1,5 @@
 // Usage: node scripts/films/render.mjs <film-dir> <scene> <output-without-extension>
-// Needs: npm i --no-save three@0.170.0 @fontsource-variable/playfair-display @fontsource-variable/inter playwright, plus ffmpeg on PATH (or FFMPEG=/path).
+// Needs: npm i --no-save @fontsource-variable/playfair-display playwright, plus ffmpeg on PATH (or FFMPEG=/path).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
@@ -9,7 +9,7 @@ import path from "node:path";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const [film, scene, output] = process.argv.slice(2);
-const FPS = 30;
+const FPS = 24;
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2" };
 
 const server = http.createServer((req, res) => {
@@ -22,7 +22,7 @@ const server = http.createServer((req, res) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 
 const frames = fs.mkdtempSync(path.join(os.tmpdir(), "film-"));
-const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 1.5 });
 await page.goto(`http://127.0.0.1:${server.address().port}/${film}/film.html?scene=${scene}`);
 await page.waitForFunction("window.ready");

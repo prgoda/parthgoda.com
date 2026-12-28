@@ -10,6 +10,7 @@ A luxury product film: a quiet studio, porcelain, black lacquer and brushed gold
 - Gold means "the subject of this article". Everyone else is steel or grey.
 - One idea per film, readable with no sound in one viewing.
 - Text is the site's headline font, in empty space, never over an object. Two or three short lines at most.
+- No em or en dashes in any visible text, in films or posts. Write "2031 to 2033" and use commas. American spelling.
 - Labels are at least 25px at the 800x600 stage size, so they survive on a phone.
 - Company names are plain text. Never draw a logo, and never make a company look villainous or foolish unless a cited source supports it.
 - Every claim on screen must be in the article and sourced there. Say "the idea" or "plans to" for anything not yet agreed.

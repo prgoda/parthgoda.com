@@ -1,0 +1,98 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../studio.css" />
+<canvas id="c"></canvas>
+<div id="ui"></div>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import { RB, T, V, clamp, ease, lerp, run, seg, studio } from "../studio.js";
+const { PI } = Math;
+
+run({
+  1: {
+    D: 11,
+    poster: 3,
+    setup() {
+      const S = studio({ dark: true, fov: 24 }), { gold, lacquer, graphite, steel } = S.mats;
+      const caps = S.captions([["ST makes the lasers that carry<br>data inside AI data centers.", 0.4, 3.7], ["Amazon’s cloud arm, AWS,<br>has agreed to buy them.", 4.3, 7], ["Part of the deal: the right<br>to buy ST’s own shares.", 7.5, 10.8]]);
+      const body = S.mat("#2b2d32", { roughness: 0.3, metalness: 0.5, clearcoat: 0.6 });
+      const tower = (x) => {
+        S.mesh(new RB(1.7, 4.4, 1.7, 6, 0.06), body, x, 2.2, -1.2);
+        S.mesh(new RB(1.72, 0.03, 1.72, 3, 0.012), gold, x, 4.3, -1.2);
+        for (let i = 0; i < 8; i++) S.mesh(new RB(1.44, 0.34, 0.06, 4, 0.02), lacquer, x, 0.5 + i * 0.48, -0.34);
+      };
+      [-3.6, 3.6].forEach(tower);
+      const beams = [0, 1, 2, 3].map((i) => {
+        const y = 1.46 + i * 0.48, m = new T.MeshBasicMaterial({ color: new T.Color(0, 0, 0) });
+        [-1, 1].forEach((d) => { S.mesh(new T.CylinderGeometry(0.09, 0.09, 0.16, 40), gold, d * 2.7, y, -1.0).rotation.z = PI / 2; });
+        const o = S.mesh(new T.CylinderGeometry(0.018, 0.018, 1, 16), m, 0, y, -1.0);
+        o.rotation.z = PI / 2;
+        o.castShadow = false;
+        const dots = [0, 1].map(() => S.bead(0.05, 1));
+        dots.forEach((q) => (q.scale.set(2.2, 1, 1)));
+        return { o, m, y, dots };
+      });
+      const coins = Array.from({ length: 13 }, (_, i) => {
+        const g = new T.Group();
+        S.scene.add(g);
+        S.mesh(new T.CylinderGeometry(0.62, 0.62, 0.12, 96), gold, 0, 0, 0, g);
+        S.mesh(new T.TorusGeometry(0.6, 0.022, 10, 96), gold, 0, 0.055, 0, g).rotation.x = PI / 2;
+        g.rotation.y = i;
+        return { g, i };
+      });
+      return (t) => {
+        beams.forEach(({ o, m, y, dots }, i) => {
+          const p = ease(seg(t, 0.9 + i * 0.35, 2 + i * 0.35)), len = Math.max(0.001, 5.3 * p);
+          o.scale.y = len;
+          o.position.x = -2.65 + len / 2;
+          m.color.setRGB(3.4, 2.4, 1.1);
+          dots.forEach((q, j) => { const k = (t * 0.55 + i * 0.27 + j / 2) % 1; q.visible = p > 0.98; q.position.set(lerp(-2.6, 2.6, i % 2 ? 1 - k : k), y, -1.0); });
+        });
+        coins.forEach(({ g, i }) => {
+          const p = ease(seg(t, 6.6 + i * 0.12, 7.5 + i * 0.12));
+          g.visible = p > 0;
+          g.position.set(0, 0.07 + i * 0.128 + (1 - p) * 3.4, 2.4);
+          g.scale.setScalar(Math.max(0.001, clamp(p * 4)));
+        });
+        const m = ease(seg(t, 5.8, 8.8));
+        S.aim.set(0, 1.5, 0.5);
+        S.shoot(V(lerp(-3.4, 2.4, t / 11), 4.6, lerp(17.6, 19, m)), V(0, lerp(3.05, 3.0, m), 0), 0.08, Math.max(1 - ease(seg(t, 0, 0.5)), ease(seg(t, 10.5, 11))));
+        caps(t);
+      };
+    },
+  },
+  2: {
+    D: 9,
+    poster: 6.5,
+    setup() {
+      const S = studio(), { gold, porcelain, lacquer } = S.mats;
+      const caps = S.captions([["million ST shares AWS<br>could buy after<br>February’s deal.", 0.6, 3.6], ["million, once December’s<br>laser deal is added.", 5.1, 8.7]], "top:340px;font-size:34px");
+      const num = document.createElement("div");
+      num.className = "num";
+      num.style.cssText = "font-size:170px;top:140px";
+      S.ui.append(num);
+      const unit = 4.7 / 38.4, x = 2.35, stack = (n, y0) => Array.from({ length: n }, (_, i) => {
+        const g = new T.Group();
+        S.scene.add(g);
+        S.mesh(new T.CylinderGeometry(0.86, 0.86, 0.112, 112), gold, 0, 0, 0, g);
+        S.mesh(new T.TorusGeometry(0.84, 0.02, 10, 112), gold, 0, 0.05, 0, g).rotation.x = PI / 2;
+        g.rotation.y = i * 1.3;
+        return { g, y: y0 + i * 0.1205 };
+      });
+      S.mesh(new T.CylinderGeometry(1.25, 1.3, 0.14, 128), lacquer, x, 0.07, 0);
+      const first = stack(25, 0.2), mark = S.mesh(new T.TorusGeometry(0.9, 0.022, 14, 128), lacquer, x, 0.2 + 25 * 0.1205 - 0.05, 0), second = stack(14, 0.235 + 25 * 0.1205);
+      mark.rotation.x = PI / 2;
+      first.forEach(({ g, y }) => g.position.set(x, y, 0));
+      return (t) => {
+        second.forEach(({ g, y }, i) => { const p = ease(seg(t, 3.3 + i * 0.1, 4.3 + i * 0.1)); g.visible = p > 0; g.position.set(x, y + (1 - p) * 3.2, 0); g.scale.setScalar(Math.max(0.001, clamp(p * 4))); });
+        mark.visible = t > 3.4;
+        num.textContent = lerp(24.8, 38.4, ease(seg(t, 3.4, 5.4))).toFixed(1);
+        num.style.opacity = ease(seg(t, 0.2, 1)) * (1 - ease(seg(t, 8.2, 8.7)));
+        S.aim.set(1.5, 2.8, 0);
+        S.shoot(V(lerp(-1.6, 0.6, t / 9), 5.6, 20), V(-0.15, 2.75, 0), 0.1, Math.max(1 - ease(seg(t, 0, 0.5)), ease(seg(t, 8.5, 9))));
+        caps(t);
+      };
+    },
+  },
+});
+</script>

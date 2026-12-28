@@ -1,0 +1,89 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../studio.css" />
+<canvas id="c"></canvas>
+<div id="ui"></div>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import { RB, T, V, clamp, ease, lerp, run, seg, studio } from "../studio.js";
+const { PI } = Math;
+
+function rack(S, x, z, h = 4.6) {
+  const g = new T.Group(), { lacquer, graphite, steel, gold } = S.mats;
+  g.position.set(x, 0, z);
+  S.scene.add(g);
+  S.mesh(new RB(1.7, h, 1.5, 6, 0.06), lacquer, 0, h / 2, 0, g);
+  S.mesh(new RB(1.72, 0.03, 1.52, 3, 0.012), gold, 0, h - 0.1, 0, g);
+  for (let i = 0; i < 9; i++) {
+    S.mesh(new RB(1.44, 0.36, 0.06, 4, 0.02), graphite, 0, 0.42 + i * 0.46, 0.75, g);
+    S.mesh(new T.CylinderGeometry(0.018, 0.018, 1.0, 12), steel, -0.12, 0.42 + i * 0.46, 0.8, g).rotation.z = PI / 2;
+  }
+  return g;
+}
+
+run({
+  1: {
+    D: 11,
+    poster: 2,
+    setup() {
+      const S = studio(), { gold, porcelain, lacquer } = S.mats;
+      const caps = S.captions([["Today, memory stops<br>at each server’s edge.", 0.4, 3.5], ["Panmnesia’s switch is meant<br>to pool it across racks.", 4.1, 7.2], ["The plan: pair it with<br>AMD’s server chips.", 7.7, 10.8]]);
+      const xs = [-3.1, 0, 3.1];
+      xs.forEach((x) => rack(S, x, -1.6));
+      S.mesh(new RB(8.6, 0.34, 1.5, 6, 0.08), porcelain, 0, 0.62, 2.3);
+      S.mesh(new RB(8.62, 0.03, 1.52, 3, 0.012), gold, 0, 0.72, 2.3);
+      [-3.4, 3.4].forEach((x) => S.mesh(new RB(0.3, 0.46, 1.1, 4, 0.04), S.mats.graphite, x, 0.23, 2.3));
+      const sticks = xs.flatMap((x, r) => [0, 1, 2, 3].map((i) => {
+        const g = new T.Group();
+        S.scene.add(g);
+        S.mesh(new RB(0.5, 0.17, 0.06, 3, 0.015), gold, 0, 0, 0, g);
+        S.mesh(new RB(1.0, 0.24, 0.035, 3, 0.01), gold, 0, 0, 0, g);
+        [-0.36, -0.12, 0.12, 0.36].forEach((u) => S.mesh(new RB(0.17, 0.14, 0.03, 3, 0.008), lacquer, u, 0.01, 0.03, g));
+        return { g, from: V(x, 0.88 + [2, 3, 5, 6][i] * 0.46, -0.77), to: V(-3.52 + (r * 4 + i) * 0.64, 1.31, 2.3), n: r * 4 + i };
+      }));
+      const c = S.chip(0.95);
+      return (t) => {
+        sticks.forEach(({ g, from, to, n }) => {
+          const p = ease(seg(t, 3.3 + n * 0.1, 5.2 + n * 0.1));
+          g.position.lerpVectors(from, to, p);
+          g.position.y += Math.sin(p * PI) * 0.7;
+          g.position.z += Math.sin(p * PI) * 0.5;
+          g.rotation.set(0, 0, (p * PI) / 2);
+        });
+        const k = ease(seg(t, 7.2, 9.2));
+        c.visible = k > 0;
+        c.position.set(lerp(-6.2, 0, k), lerp(3.3, 3.05, k), 3.4);
+        c.rotation.set(0, lerp(-1.4, -0.12, k), 0);
+        c.scale.setScalar(1.15);
+        S.aim.set(0, 1.8, 0.5);
+        const m = ease(seg(t, 2.6, 8.5));
+        S.shoot(V(lerp(-4.2, 1.6, t / 11), lerp(5.6, 6.1, m), lerp(20.5, 19.4, m)), V(0, lerp(3.45, 3.3, m), 0.4), 0.07, Math.max(1 - ease(seg(t, 0, 0.5)), ease(seg(t, 10.5, 11))));
+        caps(t);
+      };
+    },
+  },
+  2: {
+    D: 8,
+    setup() {
+      const S = studio({ dark: true }), { steel, gold, lacquer } = S.mats;
+      const rows = [-5.9, -3.3, -0.7, 1.9], hub = -2.0;
+      const lay = (c, x, y, z) => { c.rotation.x = -PI / 2; c.position.set(x, y, z); return c; };
+      lay(S.chip(2.1), 3.2, 0.24, hub);
+      const threads = rows.map((z) => S.thread([[-1.2, 0.13, z], [-0.1, 0.13, z], [1.0, 0.13, lerp(z, hub, 0.7)], [2.0, 0.13, hub]], gold, 0.045));
+      rows.forEach((z) => { S.mesh(new T.CylinderGeometry(0.42, 0.42, 0.26, 96), lacquer, -1.65, 0.13, z); S.mesh(new T.TorusGeometry(0.42, 0.018, 12, 96), gold, -1.65, 0.26, z).rotation.x = PI / 2; });
+      const beads = threads.map(() => [S.bead(0.075, 0.65), S.bead(0.075, 0.65)]);
+      const muted = "#b4b6bc";
+      const labels = [...[["SK Telecom", "Mar"], ["Meta", "Jun, Sep"], ["Intel Korea", "Nov"], ["AMD", "Dec"]].map(([x, m], i) => S.label(`${x} <span style="color:${muted}">${m}</span>`, V(-2.35, 0.2, rows[i]), "transform:translate(-100%,-50%)")), S.label("Panmnesia", V(3.2, 0, hub + 1.9))];
+      S.text("One startup, four big partners in 2026.", `top:30px;font-size:33px;color:${muted}`);
+      S.text("An open way to link AI servers.", "bottom:34px;font-size:40px");
+      return (t) => {
+        const u = t / 8, sway = Math.sin(u * 2 * PI);
+        beads.forEach((pair, i) => pair.forEach((o, j) => S.travel(o, threads[i], (u * 2 + j / 2 + i * 0.21) % 1, 0.06)));
+        S.aim.set(0, 0, 0);
+        S.shoot(V(sway * 0.7, 15.2, 20.5), V(0.05, 0.35, -0.75), 0.1);
+        labels.forEach((f) => f());
+      };
+    },
+  },
+});
+</script>

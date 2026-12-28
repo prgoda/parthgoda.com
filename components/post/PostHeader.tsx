@@ -17,7 +17,7 @@ export default function PostHeader({ post }: PostHeaderProps) {
         </div>
       )}
 
-      <div className="flex items-center gap-3 mb-5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-5">
         <CategoryBadge category={post.category} />
         {post.tags.map((tag) => (
           <span key={tag} className="text-xs text-zinc-400 uppercase tracking-wider">

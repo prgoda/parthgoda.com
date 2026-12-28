@@ -1,155 +1,128 @@
 <!doctype html><meta charset=utf-8>
 <style>
 @import "/node_modules/@fontsource-variable/playfair-display/index.css";
-body{margin:0;width:800px;height:600px;overflow:hidden}svg{display:block}
-text{font-family:"Playfair Display Variable";font-weight:900}
+body{margin:0;width:800px;height:600px;overflow:hidden}svg{display:block}text{font-family:"Playfair Display Variable";font-weight:800}
 </style><svg id=v width=800 height=600 viewBox="0 0 800 600"></svg>
 <script type=module>
-const scene=+new URLSearchParams(location.search).get('scene')||1,D={1:9,2:8,3:8}[scene];
-const K='#17122b',O='#ff5a2b',OD='#d93a12',OL='#ff8a4d',B='#1f43f5',BD='#132a b0'.replace(' ',''),BL='#5b7bff',Y='#ffc421',YD='#eb9c0c',W='#fffaf0',G='#cfd0e6',SK='#a85c34',SD='#8a4526',CY='#7ff0ff';
-const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),sg=(t,a,b)=>cl((t-a)/(b-a)),L=(a,b,x)=>a+(b-a)*x,out=x=>1-(1-x)**3,inn=x=>x**3,io=x=>x<.5?4*x**3:1-((-2*x+2)**3)/2,sin=Math.sin,PI=Math.PI;
-const el=x=>x<=0?0:x>=1?1:1+2**(-9*x)*sin((x*9-.75)*2.1);
-const bell=(t,a,b)=>sin(PI*sg(t,a,b));
-const p=(d,f,w=6,x='')=>`<path d="${d}" fill="${f}" stroke="${w?K:'none'}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
-const pg=(a,f,w=6)=>p('M'+a.map(q=>q.join(' ')).join('L')+'Z',f,w);
-const el2=(x,y,a,b,f,w=6)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" stroke="${w?K:'none'}" stroke-width="${w}"/>`;
-const g=(c,{x=0,y=0,r=0,s=1,sx=1,sy=1,o=1}={})=>`<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r}) scale(${s*sx} ${s*sy})" opacity="${o}">${c}</g>`;
-const limb=(d,f,w)=>`<path d="${d}" fill="none" stroke="${K}" stroke-width="${w+11}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const say=(t,x,y,z,f=W,r=-2,a='start',s=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><text font-size="${z}" text-anchor="${a}" stroke="${K}" stroke-width="${Math.min(z*.2,17)}" stroke-linejoin="round" fill="${K}" transform="translate(${Math.min(z*.07,9)} ${Math.min(z*.09,11)})">${t}</text><text font-size="${z}" text-anchor="${a}" stroke="${K}" stroke-width="${Math.min(z*.17,14)}" stroke-linejoin="round" paint-order="stroke" fill="${f}">${t}</text></g>`;
-const tag=(t,x,y,z,f=W,c=K)=>{const w=t.length*z*.58+18;return pg([[x-w/2-3,y-z*.75],[x+w/2,y-z*.9],[x+w/2+4,y+z*.42],[x-w/2,y+z*.5]],f,4)+`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" fill="${c}">${t}</text>`};
-const capt=(ls,t,a,b,y=520)=>{if(t<a||t>b)return'';const s=el(sg(t,a,a+.5));return ls.map((q,i)=>say(q,40,y+i*50,44,W,-2,'start',s)).join('')};
-function chip(z=1,face=1){let c='';for(let i=0;i<4;i++){const q=-30+i*20;c+=p(`M${q} -44V-60M${q} 44V60M-44 ${q}H-60M44 ${q}H60`,'none',13)+`<path d="M${q} -46V-58M${q} 46V58M-46 ${q}H-58M46 ${q}H58" stroke="${Y}" stroke-width="5" stroke-linecap="round"/>`}
- c+=pg([[-46,-42],[43,-46],[46,43],[-43,46]],'#2d2750')+pg([[-22,-20],[21,-23],[23,20],[-20,23]],Y,5)+p('M-12 -11L4 -13','none',0)+`<path d="M-13 -9L6 -12" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;return g(c,{s:z*face})}
-const star=(n,a,b,f,rot=0,w=6)=>{let q=[];for(let i=0;i<n*2;i++){const r=i%2?b:a*(1+.22*((i*7)%5)/5),h=i*PI/n+rot;q.push([Math.cos(h)*r,sin(h)*r])}return pg(q,f,w)};
-// engineer: feet at 0,0. hands given in local coordinates.
-function eng({lh=[-70,-120],rh=[70,-120],mouth='grin',look=[4,2],tilt=0,legs=0,blink=0,hair=0}={}){
- const boot=(x,k)=>pg([[x-12,-16-k],[x+13,-18-k],[x+34,-3-k],[x+32,4-k],[x-14,4-k]],Y);
- let c=limb(`M-15 -72L${-20-legs} -14`,K,3)+limb(`M15 -72L${18+legs} -14`,K,3)+boot(-20-legs,0)+boot(16+legs,0);
- c+=limb(`M-24 -168Q${(lh[0]-24)/2-26} ${(lh[1]-168)/2+22} ${lh[0]} ${lh[1]}`,B,12);
- c+=pg([[-50,-66],[50,-66],[27,-184],[-27,-184]],B)+pg([[8,-69],[47,-69],[25,-181],[12,-181]],BD,0)+p('M-50 -66L50 -66','none');
- c+=pg([[-34,-122],[-4,-124],[-3,-96],[-33,-95]],W,4)+`<text x="-18.500" y="-102" font-size="19" text-anchor="middle" fill="${K}">PG</text>`;
- c+=limb(`M24 -168Q${(rh[0]+24)/2+26} ${(rh[1]-168)/2+22} ${rh[0]} ${rh[1]}`,B,12);
- const glove=(q,f)=>g(pg([[-17,-8],[-8,-19],[4,-13],[13,-20],[20,-5],[16,14],[-6,18],[-18,9]],Y,5),{x:q[0],y:q[1],sx:f});c+=glove(lh,-1)+glove(rh,1);
- let h=pg([[-8,8],[10,8],[8,-22],[-6,-22]],SD);
- h+=pg([[-40,-70],[-58,-104],[-30,-98],[-52,-158],[-12,-128],[-6+hair,-206],[20,-136],[60+hair,-176],[44,-112],[70,-108],[44,-70]],'#2d2750')+pg([[-2+hair,-186],[14,-132],[26,-120],[6,-118]],O,0);
- h+=pg([[-46,-84],[48,-90],[40,-34],[12,-2],[-14,-6],[-42,-44]],SK)+pg([[30,-86],[45,-87],[38,-35],[12,-5],[4,-6],[26,-38]],SD,0);
- h+=pg([[-52,-98],[54,-104],[54,-84],[-52,-78]],Y,5)+el2(-20,-91,17,14,CY,5)+el2(20,-94,17,14,CY,5);
- h+=el2(-16,-56,17,blink?3:21,W,5)+el2(17,-58,19,blink?3:24,W,5)+(blink?'':el2(-14+look[0],-54+look[1],5,7,K,0)+el2(17+look[0],-56+look[1],5,7,K,0));
- h+=pg([[0,-44],[30,-33],[4,-28]],SK,5);
- h+=mouth=='grin'?pg([[-20,-22],[24,-26],[12,-8],[-8,-8]],W,4)+p('M0 -23L2 -9M12 -24L10 -9','none',3):mouth=='yell'?pg([[-20,-26],[24,-30],[18,8],[-8,8]],'#7a1226',5)+pg([[-14,-24],[19,-28],[17,-20],[-12,-17]],W,0)+el2(6,3,9,4,O,0):p('M-14 -14Q2 -22 18 -16','none',5);
- return c+g(h,{y:-182,r:tilt})}
-// robot: feet at 0,0.
-function bot({on=1,lh=[-108,-90],rh=[108,-90],hd=0,hy=0,run=null,eyes='happy',c={},chest=1,mouth=1}={}){
- const C={head:W,torso:W,la:W,ra:W,hip:W,legs:W,...c},sh=x=>x==W?G:BD;let s='';
- const leg=(x,i)=>{let kx=x,fy=0,fx=x,r=0;if(run!=null){const a=run+i*PI;fx=x+Math.cos(a)*46;fy=Math.min(0,sin(a)*34);kx=x+Math.cos(a)*14+16;r=Math.cos(a)*-22}
-  return limb(`M${x*.8} -66L${kx} ${-36+fy*.4}L${fx} ${-14+fy}`,C.legs,14)+g(pg([[-24,0],[-20,-22],[14,-24],[36,-6],[36,2]],B),{x:fx,y:fy,r})};
- const fist=(q,f,k)=>g(pg([[-26,-14],[-10,-28],[18,-25],[30,-4],[22,22],[-12,26],[-28,12]],k)+p('M4 -24L6 -6M16 -22L17 -6','none',4),{x:q[0],y:q[1],sx:f});
- s+=limb(`M-62 -164Q${(lh[0]-62)/2-34} ${(lh[1]-164)/2+10} ${lh[0]} ${lh[1]}`,C.la,17);
- s+=leg(-28,0)+leg(28,1);
- s+=pg([[-40,-88],[40,-90],[32,-58],[-32,-58]],C.hip);
- s+=pg([[-78,-196],[80,-202],[52,-86],[-50,-84]],C.torso)+pg([[42,-198],[76,-199],[50,-89],[20,-88]],sh(C.torso),0);
- s+=pg([[-34,-178],[34,-181],[31,-117],[-31,-115]],K,5);if(chest)s+=g(chip(.42),{x:0,y:-148});
- s+=limb(`M62 -168Q${(rh[0]+62)/2+34} ${(rh[1]-168)/2+10} ${rh[0]} ${rh[1]}`,C.ra,17);
- s+=fist(lh,-1,C.la==W?Y:C.la)+fist(rh,1,C.ra==W?Y:C.ra);
- let h=pg([[-14,6],[14,6],[12,-14],[-12,-14]],'#2d2750');
- h+=p('M16 -104L34 -140','none',7)+el2(36,-146,12,12,on?O:G,5);
- h+=pg([[-92,-66],[-70,-74],[-70,-40],[-90,-36]],Y,5)+pg([[72,-78],[94,-72],[90,-40],[72,-42]],Y,5);
- h+=pg([[-76,-98],[80,-108],[66,-10],[-62,-8]],C.head)+pg([[60,-104],[76,-105],[63,-13],[48,-12]],sh(C.head),0);
- h+=pg([[-60,-84],[56,-91],[48,-26],[-50,-24]],K,5);
- if(!on)h+=p('M-40 -58H-14M10 -60H36','none',0)+`<path d="M-42 -56H-16M8 -58H34" stroke="#5a5485" stroke-width="7" stroke-linecap="round"/>`;
- else{const f=eyes=='pop'?1.35:1;h+=eyes=='closed'?`<path d="M-40 -52Q-28 -68 -16 -53M8 -55Q20 -71 33 -56" fill="none" stroke="${CY}" stroke-width="7" stroke-linecap="round"/>`:el2(-27,-60,14*f,19*f,CY,0)+el2(20,-62,16*f,22*f,CY,0)+el2(-23,-57,5,8,K,0)+el2(24,-59,5,8,K,0);
-  if(mouth)h+=`<path d="M-20 -36Q0 -26 20 -38" fill="none" stroke="${CY}" stroke-width="6" stroke-linecap="round"/>`}
- return s+g(h,{y:-198+hy,r:hd})}
-const speed=(x,y,n,len,c=W)=>[...Array(n)].map((_,i)=>`<path d="M${x-((i*37)%60)} ${y+i*22}h${-len+((i*53)%50)}" stroke="${c}" stroke-width="${5+i%3*2}" stroke-linecap="round"/>`).join('');
-const iris=(k,x,y)=>k>=1?'':`<path fill-rule="evenodd" fill="${K}" d="M-10 -10H810V610H-10ZM${x-850*k} ${y}a${850*k} ${850*k} 0 1 0 ${1700*k} 0a${850*k} ${850*k} 0 1 0 ${-1700*k} 0Z"/>`;
-function lab(t,c,d,l){let s=`<rect width="800" height="600" fill="${c}"/>`;
- s+=pg([[-20,0],[120,0],[70,450],[-20,450]],d,0)+pg([[690,0],[820,0],[820,450],[740,450]],d,0)+pg([[250,0],[330,0],[300,110],[270,110]],d,0);
- [[60,130,150],[742,110,170]].forEach(([x,y,h],i)=>{s+=pg([[x-44,y],[x+44,y-6],[x+36,y+h+60],[x-36,y+h+60]],i?B:Y)+pg([[x-28,y+22],[x+28,y+18],[x+24,y+h+14],[x-24,y+h+14]],CY,5);
-  for(let j=0;j<4;j++){const q=(t*.6+j*.25+i*.1)%1;s+=el2(x+sin(j*3+t*4)*13,y+h-q*(h-26),5+j%3*2,5+j%3*2,W,3)}
-  s+=pg([[x-54,y-22],[x+50,y-28],[x+46,y+4],[x-50,y+8]],K,4)});
- s+=pg([[318,34],[492,24],[486,92],[324,96]],Y)+`<text x="405" y="74" font-size="33" text-anchor="middle" fill="${K}" transform="rotate(-2 405 74)">PG LABS</text>`+p('M350 34L344 0M462 26L470 0','none',7);
- s+=pg([[322,150],[434,142],[428,232],[330,236]],'#2d2750')+`<path d="M338 194${[...Array(9)].map((_,i)=>`L${338+i*10} ${194+sin(i*1.9+Math.floor(t*12))*22}`).join('')}" fill="none" stroke="${CY}" stroke-width="5" stroke-linejoin="round"/>`;
- for(let i=0;i<5;i++)s+=el2(334+i*22,264-i*2,8,8,(Math.floor(t*6)+i)%3?W:O,4);
- s+=limb('M526 230Q560 206 600 226T690 214',l,10);
- s+=pg([[-10,448],[810,440],[810,610],[-10,610]],d);for(let i=-3;i<9;i++)s+=pg([[i*120+60,446],[i*120+112,445],[i*160+20,610],[i*160-50,610]],c,0);
- return s+p('M-10 448L810 440','none')}
-const shadow=(x,y,w,o=.35)=>`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.13}" fill="${K}" opacity="${o}"/>`;
+const scene=+new URLSearchParams(location.search).get('scene')||1,D={1:11,2:8,3:9}[scene];
+const K='#3a1263',PI=Math.PI,sin=Math.sin,cos=Math.cos;let T=0;
+const cl=x=>Math.min(1,Math.max(0,x)),sg=(t,a,b)=>cl((t-a)/(b-a)),L=(a,b,x)=>a+(b-a)*x,io=x=>x*x*(3-2*x),out=x=>1-(1-x)**3;
+const S=(k,p=0)=>sin(2*PI*k*T/D+p);
+const grad=(id,c,a='x1="0" y1="0" x2="0" y2="1"')=>`<linearGradient id="${id}" ${a}>${c.map((q,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${q}"/>`).join('')}</linearGradient>`;
+const rad=(id,c,o)=>`<radialGradient id="${id}">${c.map((q,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${q}" stop-opacity="${o?o[i]:1}"/>`).join('')}</radialGradient>`;
+const defs=`<defs>${grad('sky',['#1d1065','#6a1fa8','#f0418f','#ff9a4d'])}${grad('sky2',['#0b2a7a','#1a8fb0','#58e0b8','#ffe58a'])}${grad('sky3',['#2a0f6e','#5a2bd0','#c04be0','#ff7fb0'])}
+${grad('robe',['#ffd45e','#ff7a4d','#f0328f'])}${grad('skin',['#7ff0dc','#22b7b8'])}${grad('hair',['#fff3a8','#ff8ad0','#8a5cff','#3a2bd0'],'x1="0" y1="0" x2="1" y2="0"')}
+${grad('bot',['#fff4dc','#d9c2ff','#9b7bff'])}${grad('bot2',['#ffe9f2','#ffb0d0'])}${grad('scr',['#24106a','#5b1fa0'])}${grad('gold',['#fff2a0','#ffb13d'])}${grad('moss',['#a8f07a','#23b58a'])}
+${grad('h1',['#8a3bd8','#3f1b9a'])}${grad('h2',['#ff5fa8','#9b2bc0'])}${grad('h3',['#19c9bd','#1b5cb0'])}${grad('h4',['#ffb84d','#f0457f'])}${grad('aur',['#7dffe0','#21c8ff','#7a5cff','#ff4fb0'])}${grad('moon',['#fffbe0','#b8f08a','#3fc090'])}
+${grad('liq',['#ffe27a','#ff7ac0','#a86bff','#38c6ff','#5cffd8'],'gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="425"')}
+${rad('glow',['#fff6c0','#ffd070','#ff7ac0'],[.95,.4,0])}${rad('cy',['#e8fffb','#7dffe8','#2ad0ff'],[1,.45,0])}${rad('pl',['#ffd9a0','#ff7a8a','#a035c8'])}
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>`;
+const cr=(q,closed)=>{const n=q.length,g=i=>closed?q[(i+n)%n]:q[Math.min(n-1,Math.max(0,i))];let d=`M${q[0][0].toFixed(1)} ${q[0][1].toFixed(1)}`;for(let i=0;i<(closed?n:n-1);i++){const[a,b,c,e]=[g(i-1),g(i),g(i+1),g(i+2)];d+=`C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}return d+(closed?'Z':'')};
+const u=f=>f[0]=='#'||f=='none'?f:`url(#${f})`;
+const wob=(q,a)=>q.map(([x,y],i)=>[x+S(2,i*1.9+y*.01)*a,y+S(3,i*2.3+x*.01)*a]);
+const bl=(q,f,w=2.6,a=1.2,x='')=>`<path d="${cr(wob(q,a),1)}" fill="${u(f)}" stroke="${w?K:'none'}" stroke-width="${w}" ${x}/>`;
+const ln=(q,c,w,a=0,x='')=>`<path d="${cr(wob(q,a))}" fill="none" stroke="${u(c)}" stroke-width="${w}" stroke-linecap="round" ${x}/>`;
+const tube=(q,c,w,a=1)=>ln(q,K,w+5.2,a)+ln(q,c,w,a);
+const ov=(x,y,a,b,f,w=2.6,z='')=>`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${a}" ry="${b}" fill="${u(f)}" stroke="${w?K:'none'}" stroke-width="${w}" ${z}/>`;
+const g=(c,{x=0,y=0,r=0,s=1,o=1}={})=>`<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)}) scale(${s.toFixed(4)})" opacity="${o}">${c}</g>`;
+const say=(t,x,y,z,o=1,a='start')=>{if(o<=0)return'';let c='';[...t].forEach((h,i)=>{const d=S(D/4,-i*.33)*2.4;c+=`<tspan dy="${(d-(say.l||0)).toFixed(2)}">${h==' '?'\u00a0':h}</tspan>`;say.l=d});say.l=0;return `<g opacity="${o}"><text x="${x}" y="${y}" font-size="${z}" text-anchor="${a}" stroke="${K}" stroke-width="${Math.min(9,z*.22)}" stroke-linejoin="round" paint-order="stroke" fill="#fff3d6">${c}</text></g>`};
+const cap=(ls,t,a,b,y=528)=>ls.map((q,i)=>say(q,44,y+i*48,43,io(sg(t,a,a+.7))*(1-io(sg(t,b-.5,b))))).join('');
+const petals=(n,r,l,w,f,rot,sw=2.4)=>{let s='';for(let i=0;i<n;i++)s+=g(bl([[0,-r],[w,-r-l*.55],[0,-r-l],[-w,-r-l*.55]],f,sw,.6),{r:rot+i*360/n});return s};
+const flower=(z,f,rot)=>g(petals(6,3,13,6,f,rot,1.8)+ov(0,0,5,5,'gold',1.8),{s:z});
+const mush=(z,f)=>g(bl([[-6,0],[-5,-22],[5,-22],[7,0]],'bot2',2.4,.5)+bl([[-24,-20],[-16,-42],[0,-50],[17,-42],[25,-20],[0,-15]],f,2.4,1)+ov(-8,-34,4,3.5,'#fff3d6',0)+ov(8,-38,3,2.6,'#fff3d6',0)+ov(11,-26,3,2.4,'#fff3d6',0),{s:z});
+const eyeplant=(h,f,p)=>{const x=S(1,p)*12;return tube([[0,0],[x*.3,-h*.5],[x,-h]],'moss',6,0)+petals(8,12,14,6,f,0).replace(/^/,`<g transform="translate(${x} ${-h})">`)+ov(0,0,15,14,'#fffbe8')+ov(S(1,p+1)*5,1,6.5,7,'h3',2)+ov(S(1,p+1)*5,1,3,3.4,K,0)+'</g>'};
+const chip=(z=1,gl=1)=>{let s=gl?ov(0,0,92,92,'glow',0):'';for(let i=0;i<4;i++){const q=-21+i*14;s+=ln([[q,-30],[q+S(2,i)*3,-46]],'#ffc65e',5)+ln([[q,30],[q+S(2,i+2)*3,46]],'#ffc65e',5)+ln([[-30,q],[-46,q+S(2,i+1)*3]],'#ffc65e',5)+ln([[30,q],[46,q+S(2,i+3)*3]],'#ffc65e',5)}
+ s+=bl([[-34,-30],[0,-35],[34,-30],[36,0],[33,32],[0,35],[-34,31],[-36,0]],'h1',2.8,.8)+petals(8,7,14,6,'aur',T/D*360,1.6)+ov(0,0,9,9,'gold',2);return g(s,{s:z})};
+const stars=(n,h=600)=>{let s='';for(let i=0;i<n;i++){const x=(i*137.5+53)%800,y=(i*89.3+31)%h,k=1+.9*S(2+i%3,i),r=(1+i%3*.8)*Math.max(.2,k);s+=i%6?ov(x,y,r,r,'#fff6d8',0):`<path transform="translate(${x} ${y}) scale(${r*.9})" d="M0 -6Q.8 -.8 6 0Q.8 .8 0 6Q-.8 .8 -6 0Q-.8 -.8 0 -6Z" fill="#fff6d8"/>`}return s};
+const rings=(x,y,n,step,raw,cols,o=.5)=>{let s='';const fl=Math.floor(raw),off=raw-fl;for(let i=n;i>0;i--){const r=(i+off)*step,q=[];for(let j=0;j<18;j++){const a=j*PI/9,k=r*(1+.045*sin(a*6+i*.9+2*PI*2*T/D));q.push([x+cos(a)*k,y+sin(a)*k])}s+=`<path d="${cr(q,1)}" fill="${cols[(((i-fl)%cols.length)+cols.length)%cols.length]}" opacity="${o}"/>`}return s};
+const hill=(y,a,f,p,sp=0,fr=1)=>{let q=[[-60,700]],i=0;for(let x=-60;x<=870;x+=62)q.push([x,y+sin(x*.0095*fr+p+sp)*a+sin(x*.021*fr+p*2+sp*1.4)*a*.4]);return `<path d="${cr(q)}L870 700L-60 700Z" fill="${u(f)}" stroke="${K}" stroke-width="2.6"/>`+[1,2,3].map(j=>`<path d="${cr(q.slice(1).map(([x,b])=>[x,b+j*17]))}" fill="none" stroke="#fff3d6" stroke-width="2" opacity="${.32-j*.07}"/>`).join('')};
+const cloud=(x,y,z,f,p)=>g(bl([[-70,10],[-58,-14],[-30,-18],[-16,-40],[16,-38],[30,-18],[58,-20],[74,6],[40,18],[0,14],[-38,20]],f,2.4,2.5),{x:x+S(1,p)*14,y:y+S(1,p+1)*6,s:z});
+const planet=(x,y,z,f,r)=>g(ln([[-62,6],[-40,-10],[0,-16],[40,-10],[62,6]],'#ffe9b0',5)+ov(0,0,38,38,f)+ln([[-30,-16],[0,-8],[31,-16]],'#fff3d6',2.4,0,'opacity=".6"')+ln([[-37,4],[0,14],[37,4]],'#fff3d6',2.4,0,'opacity=".6"')+ln([[-62,6],[-36,20],[0,25],[36,20],[62,6]],K,9)+ln([[-62,6],[-36,20],[0,25],[36,20],[62,6]],'#ffe9b0',5),{x,y,r,s:z});
+// traveler: origin at chest
+function trav({lh=[-58,30],rh=[58,30],look=[0,0],lid=.42,open=0}={}){let s='';
+ const hem=[];for(let i=0;i<=6;i++){const x=-54+i*18;hem.push([x+S(2,i*.8)*7,118+(i%2?26:4)+S(3,i)*7])}
+ [0,1,2,3].forEach(i=>s+=tube([[-30+i*20,96],[-32+i*21+S(2,i)*9,130],[-28+i*19+S(2,i+1)*16,166+i%2*18]],['aur','h4','aur','h4'][i],6,0));
+ const hand=(p,f)=>g([0,1,2].map(i=>tube([[0,0],[(6+i*3)*f,-13+i*8]],'#22b7b8',5,0)).join('')+ov(0,0,10,10,'skin'),{x:p[0],y:p[1]});
+ s+=tube([[-20,-18],[-56,2+S(1)*4],lh],'robe',15,0);
+ s+=bl([[-20,-38],[0,-44],[20,-38],[38,20],[52,84],...hem.reverse(),[-52,84],[-38,20]],'robe',2.8,1);
+ for(let i=0;i<3;i++)s+=ln([[-26-i*8,20+i*28],[0,30+i*28],[26+i*8,20+i*28]],'#fff3d6',2.4,1,'opacity=".7"');
+ s+=ov(0,2,17,17,'moon')+`<text x="0" y="8" font-size="17" text-anchor="middle" fill="${K}">PG</text>`;
+ s+=tube([[20,-18],[56,2+S(1,1)*4],rh],'robe',15,0)+hand(lh,-1)+hand(rh,1);
+ let h='';const H=[];for(let i=0;i<8;i++)H.push([-20-i*24,-52+S(2,-i*.7)*(3+i*3.4)-i*5]);const lo=H.slice().reverse().map(([x,y],i)=>[x+4,y+(i+1)*9+8]);
+ h+=`<path d="${cr([[34,-40],[24,-84],[-4,-92],...H,...lo,[-30,20]],1)}" fill="${u('hair')}" stroke="${K}" stroke-width="2.8"/>`;
+ for(let j=0;j<3;j++)h+=ln(H.map(([x,y],i)=>[x+20,y+14+j*(20-i*2)]),'#fff3d6',2,0,'opacity=".55"');for(let i=1;i<6;i++)h+=ov(H[i][0],H[i][1]+26,2.4,2.4,'#fffbe0',0);
+ h+=tube([[0,14],[0,-2]],'#22b7b8',13,0);h+=bl([[-34,-34],[-24,-66],[0,-76],[25,-66],[35,-34],[24,-2],[0,8],[-24,-2]],'skin',2.8,.8);
+ h+=ln([[-16,-58],[0,-68],[17,-58]],'#ff8ad0',12)+ov(0,-60,6,6,'gold',2);
+ [-1,1].forEach(d=>{h+=ov(d*15,-34,13,14,'#fffbe8',2.6)+ov(d*15+look[0],-32+look[1],6,7,'h2',1.8)+ov(d*15+look[0],-32+look[1],2.8,3.4,K,0)+`<path d="M${d*15-14} -35A14 15 0 0 1 ${d*15+14} -35Q${d*15} ${-49+lid*28} ${d*15-14} -35Z" fill="#22b7b8" stroke="${K}" stroke-width="2.4"/>`;h+=ov(d*24,-13,6,4,'#ff8ad0',0,'opacity=".7"')});
+ h+=open?bl([[-9,-11],[0,-9],[9,-11],[6,-1+open*4],[0,1+open*5],[-6,-1+open*4]],'#a01860',2.4,.4):ln([[-10,-11],[0,-5],[11,-12]],K,2.8);
+ return s+g(h,{y:-54,r:S(1,.5)*4})}
+// robot sits; origin at belly
+function bot({on=1,bloom=1,lh=[-80,62],rh=[80,62],fill=null,grey=0,heart=1,sit=1}={}){const F=grey?'h3':'bot',F2=grey?'h3':'bot2';let s='';
+ if(sit)s+=tube([[-34,58],[-82,74],[-46,94],[14,92]],F2,20,0)+tube([[34,58],[82,74],[46,96],[-14,98]],F2,20,0);else s+=tube([[-24,60],[-28,92],[-24+S(2)*8,120]],F2,18,0)+tube([[24,60],[28,92],[26+S(2,1)*8,120]],F2,18,0);
+ s+=tube([[-52,-26],[-86,14],lh],F2,17,0);
+ s+=bl([[-54,-40],[0,-52],[54,-40],[64,16],[46,66],[0,78],[-46,66],[-64,16]],F,2.8,1);
+ s+=ln([[-50,50],[0,62],[50,50]],K,1.8,0,'opacity=".5"')+ov(-44,-28,3,3,K,0)+ov(44,-28,3,3,K,0);
+ s+=ov(0,4,31,31,'scr');
+ s+=tube([[52,-26],[86,14],rh],F2,17,0)+ov(lh[0],lh[1],14,13,F)+ov(rh[0],rh[1],14,13,F);
+ let h=tube([[0,12],[0,0]],'#9b7bff',14,0)+bl([[-70,-48],[-60,-88],[0,-98],[60,-88],[70,-48],[60,-8],[0,2],[-60,-8]],F,2.8,1)+bl([[-52,-48],[-46,-74],[0,-80],[46,-74],[52,-48],[46,-22],[0,-16],[-46,-22]],'scr',2.6,.6)+ov(-73,-48,9,16,F2)+ov(73,-48,9,16,F2);
+ if(on>0)h+=[-1,1].map(d=>g(ov(0,0,18,18,'cy',0)+(on>.95&&!grey?ov(0,0,9,11,'#eafffb',0)+ov(1,1,4,5,K,0):`<path d="M-10 0Q0 ${-10+on*2} 10 0" fill="none" stroke="#7dffe8" stroke-width="4" stroke-linecap="round"/>`),{x:d*21,y:-50,o:on})).join('')+`<path d="M-9 -33Q0 -26 9 -33" fill="none" stroke="#7dffe8" stroke-width="3.4" stroke-linecap="round" opacity="${on}"/>`;
+ else h+=`<path d="M-31 -48Q-21 -42 -11 -48M11 -48Q21 -42 31 -48" fill="none" stroke="#8a5cd8" stroke-width="4" stroke-linecap="round"/>`;
+ if(!grey){h+=bl([[-62,-80],[-40,-96],[-8,-101],[26,-98],[44,-90],[30,-82],[16,-88],[4,-78],[-12,-88],[-28,-76],[-44,-84],[-54,-68]],'moss',2.4,.8)+g(mush(.62*L(.6,1,bloom),'h2'),{x:-34,y:-90,r:-14})+g(mush(.42,'h4'),{x:-12,y:-96,r:4});
+  h+=tube([[20,-94],[24,-112],[20+S(1)*6,-128-bloom*8]],'moss',4,0)+g(flower(.3+bloom*1.15,'h4',T/D*180),{x:20+S(1)*6,y:-130-bloom*8})}
+ return s+g(h,{y:-52,r:on?S(1)*3:9})}
+const island=(x,y,z)=>g(bl([[-150,0],[-80,-14],[0,-18],[80,-14],[150,0],[104,34],[60,58],[34,104],[0,136],[-30,96],[-70,60],[-112,32]],'h1',2.8,1.5)+bl([[-154,-2],[-80,-18],[0,-22],[80,-18],[154,-2],[120,16],[92,8],[66,26],[36,12],[8,30],[-24,12],[-56,26],[-88,8],[-120,18]],'moss',2.8,1.2)+ln([[-40,60],[-20,74],[0,62]],'#fff3d6',2,0,'opacity=".4"')+[0,1,2].map(i=>tube([[-60+i*55,54+i%2*26],[-62+i*55+S(1,i)*8,92+i%2*20],[-56+i*55+S(1,i+1)*14,124+i%2*24]],'moss',3,0)).join(''),{x,y,s:z});
 let draw;
-if(scene==1)draw=t=>{let s='';
- if(t<4.95){
-  const shake=t>2&&t<2.35?sin(t*90)*12:0,zap=t>2.12&&t<2.8&&Math.floor(t*12)%2;
-  s+=lab(t,O,OD,OL);
-  const en=el(sg(t,.25,.85)),ex=L(-260,235,en),wind=io(sg(t,1.1,1.55))*(1-sg(t,1.72,1.8)),thr=out(sg(t,1.72,1.86)),joy=sg(t,2.95,3.1);
-  const jy=joy*Math.abs(sin((t-3)*8.4))*30;
-  // robot
-  const hit=bell(t,2,2.3),up=el(sg(t,2.8,3.3)),jb=joy*Math.abs(sin((t-3)*8.4+.9))*42;
-  const R=bot({on:t>2.8,chest:t>=2,eyes:t<3.15?'pop':Math.floor(t*2)%2?'closed':'happy',hd:L(13,sin(t*8.4)*7*joy,up)+(zap?8:0),hy:L(12,0,up),lh:joy?[-146,-292+sin(t*17)*16]:[-96+sin(t*2)*2,-60],rh:joy?[146,-296-sin(t*17)*16]:[96,-60]});
-  s+=shadow(560,474,96)+g(R,{x:560+shake,y:470-jb,sx:1+hit*.28,sy:1-hit*.3+bell(t,2.8,3.1)*.16});
-  if(zap)s+=[0,1,2,3].map(i=>g(p('M0 0L22 -30L14 -32L40 -72L34 -38L46 -36L12 6Z',Y,5),{x:560+[-120,110,-70,60][i],y:[250,230,400,420][i],r:i*80+t*200})).join('');
-  // engineer
-  const smear=t<.6?1+.7*(1-en):1;
-  const hold=t<1.72;const lh=joy?[-74,-300+sin(t*20)*8]:hold?[L(-46,-96,wind),L(-316,-250,wind)]:[60,-190],rh=joy?[80,-305-sin(t*20)*8]:hold?[L(46,-10,wind),L(-316,-300,wind)]:[126,-150];
-  s+=shadow(ex,474,62)+g(eng({lh,rh,mouth:joy?'yell':thr>0?'yell':wind>.3?'flat':'grin',look:[6,joy?-3:1],tilt:L(0,-14,wind)+thr*(1-joy)*16+(joy?sin(t*12)*7:0),legs:thr*(1-joy)*26+6,hair:sin(t*14)*6,blink:t>1&&t<1.1}),{x:ex-wind*18+thr*(1-joy)*24,y:470-jy,sx:smear*(1+wind*.1),sy:1-wind*.14});
-  if(t<.8)s+=speed(ex-90,250,8,260);
-  if(hold)s+=g(chip(1.05),{x:ex-wind*76,y:470-(L(372,318,wind)),r:-8-wind*24});
-  if(t>=1.72&&t<2){const q=sg(t,1.72,2);s+=speed(L(330,470,q),285,6,200)+g(chip(1),{x:L(350,560,q),y:L(290,322,q),r:q*500,sx:1.4-.5*q,sy:.8,s:L(1,.5,q)})}
-  if(t>=2&&t<2.24)s+=g(star(11,230,110,W,t)+star(9,140,66,Y,-t),{x:560,y:325,s:out(sg(t,1.96,2.14))});
-  s+=capt(['Renesas brings the chip.'],t,.55,2.55,548)+capt(['Atom brings the robot.'],t,2.85,4.95,548);
- }else{
-  const u=t-4.95,sc=u*430;s+=`<rect width="800" height="600" fill="${B}"/>`;
-  for(let i=0;i<8;i++){const x=((i*170-sc*.25)%1360+1360)%1360-200;s+=pg([[x,0],[x+70,0],[x+40,300],[x-10,300]],BD,0)+el2(x+110,70+i%2*40,26,26,Y,5)+pg([[x+84,0],[x+136,0],[x+130,30+i%2*40],[x+90,32+i%2*40]],'#2d2750',5)}
-  s+=pg([[-10,300],[810,290],[810,340],[-10,346]],'#2d2750');for(let i=0;i<9;i++){const x=((i*130-sc*.7)%1170+1170)%1170-130;s+=g(chip(.52),{x,y:270,r:-4})}
-  for(let i=0;i<7;i++){const x=((i*170-sc*.7)%1190+1190)%1190-170;s+=pg([[x,344],[x+34,343],[x+26,400],[x+8,400]],Y)}
-  s+=pg([[-10,398],[810,390],[810,610],[-10,610]],BL);for(let i=0;i<9;i++){const x=((i*150-sc)%1350+1350)%1350-200;s+=pg([[x+40,396],[x+90,396],[x+30,610],[x-50,610]],B,0)}s+=p('M-10 398L810 390','none');
-  const bx=L(-260,380,el(sg(u,.05,.8))),bob=Math.abs(sin(u*17))*12;
-  s+=shadow(bx,462,120)+speed(bx-130,250,7,210);
-  s+=g(bot({run:u*17,eyes:'happy',hd:6+sin(u*17)*4,lh:[70,-108],rh:[128,-104]}),{x:bx,y:456-bob,r:7});
-  const crate=(x,y,r,w)=>g(pg([[-w,-30],[w,-34],[w-3,32],[-w+3,30]],Y)+pg([[w-16,-31],[w-3,-32],[w-6,29],[w-18,29]],YD,0)+`<text x="-4" y="12" font-size="34" text-anchor="middle" fill="${K}">PG</text>`,{x,y,r});
-  const w1=sin(u*8.5)*7;s+=crate(bx+142,326-bob,7,46)+crate(bx+146+w1,260-bob*1.4,4+w1,40)+crate(bx+144+w1*2.4,204-bob*1.9,-4+w1*1.8,32);
-  s+=capt(['The idea: put it to work in','Renesas’s own factories.'],t,5.3,9,508);
- }
- // zig-zag wipe
- const w=sg(t,4.6,5.3);if(w>0&&w<1){const x=L(-1000,900,w);let a=[],b=[];for(let i=0;i<=8;i++){a.push([x+900+(i%2?70:0),i*75]);b.unshift([x+(i%2?70:0),i*75])}s+=pg([...a,...b],Y,8)}
- return s+iris(Math.min(out(sg(t,0,.45))+.02,1-inn(sg(t,8.45,8.95))),t<4?560:440,300)};
-if(scene==2)draw=t=>{const u=t/D;let s=`<rect width="800" height="600" fill="${BD}"/>`;
- for(let i=0;i<7;i++)s+=pg([[i*130-20,0],[i*130+30,0],[i*130+10,300],[i*130-20,300]],'#0e2090',0);
- const beat=(t*2)%1,ch=bell(beat,0,.5),ys=[92,140,188,236],nm=['TI','STMicro','Infineon','NXP'];
- ys.forEach((y,i)=>{const d=`M205 ${y}H245Q285 ${y} 290 ${L(y,168,.6)}T345 168`;s+=limb(d,BL,15)});s+=limb('M455 168H640',BL,17);
- ys.forEach((y,i)=>{const q=(t*.5+i*.25)%1,x=L(205,350,q),yy=L(y,168,io(sg(q,.35,.9)));s+=el2(x,yy,17,16,BL,6)+g(chip(.34),{x:178,y,r:sin(t*PI*2+i)*8});s+=tag(nm[i],84,y+7,21)});
- {const q=(t*.5+.5)%1;s+=el2(L(460,620,q),168,18,20,BL,6)}
- s+=[0,1].map(i=>g(bot({eyes:'closed',lh:[-88,-60],rh:[88,-60],hd:sin(t*PI+i)*5,chest:0,c:{head:G,torso:G,la:G,ra:G,hip:G,legs:G}}),{x:676+i*72,y:262-i*12,s:.46})).join('');
- s+=g(pg([[-66,-92],[70,-98],[60,62],[-58,62]],'#5b7bff')+pg([[46,-94],[66,-95],[57,59],[38,59]],B,0)+pg([[26,-94],[24,-124],[54,-126],[54,-96]],'#2d2750')+el2(-26,-36,19,24,W,5)+el2(20,-38,19,24,W,5)+el2(-20,-32+ch*4,6,8,K,0)+el2(26,-34+ch*4,6,8,K,0)+p(`M-32 6Q0 ${24+ch*8} 34 3`,'none',7),{x:402,y:196,sx:1+ch*.09,sy:1-ch*.1});
- for(let i=0;i<3;i++){const q=(t+i/3)%1;s+=el2(442+q*34,60-q*40,9+q*13,8+q*11,W,4)}
- s+=tag('Nvidia',402,284,25,Y);
- // lower half
- let e=[[-10,308]];for(let i=0;i<=16;i++)e.push([i*50,i%2?292:322]);e.push([810,308],[810,610],[-10,610]);s+=pg(e,O,8)+pg([[-10,500],[810,494],[810,610],[-10,610]],OD,0);
- for(let i=0;i<9;i++){const x=1000-((t*500+i*140)%1260);s+=`<path d="M${800-x} ${355+(i*47)%120}h${60+i%3*40}" stroke="${OL}" stroke-width="7" stroke-linecap="round"/>`}
- const c=t%2,w=io(sg(c,0,.5)),th=out(sg(c,.55,.68))*(1-io(sg(c,1.3,1.9))),wd=w*(1-sg(c,.55,.62)),got=c>.95&&c<1.7;
- s+=shadow(120,518,58)+g(eng({rh:th>.02?[L(70,128,th),L(-120,-176,th)]:[L(70,-60,wd),L(-120,-262,wd)],lh:[L(-70,64,wd),L(-110,-160,wd)],mouth:th>.1?'yell':'grin',look:[7,0],tilt:-wd*14+th*13,legs:8+th*22,hair:sin(t*PI*4)*6}),{x:124-wd*12+th*18,y:514,s:.68,sx:1+wd*.08,sy:1-wd*.12});
- const hop=got?bell(c,.98,1.5)*18:0,sq=bell(c,.93,1.12);
- s+=shadow(660,520,84)+g(bot({eyes:sq>.1?'pop':got?'closed':'happy',lh:got?[-104,-292]:[-150,-168],rh:got?[104,-294]:[104,-120],hd:got?sin(t*20)*7:-5}),{x:660+sq*22,y:516-hop,s:.68,sx:1-sq*.14,sy:1+sq*.1});
- if(wd>.05&&c<.6)s+=g(chip(.62),{x:124-wd*12-60*.68*wd,y:514-292*.68,r:-wd*40,s:Math.min(1,wd*2)});
- if(c>=.58&&c<.95){const q=sg(c,.58,.95);s+=speed(L(200,540,q),372,5,170)+g(chip(.62),{x:L(230,590,q),y:L(394,398,q)-sin(q*PI)*14,r:q*30,sx:1.5,sy:.8})}
- if(got)s+=g(chip(.6),{x:660,y:516-hop-268*.68-44,r:sin(t*20)*10});
- if(c>.93&&c<1.12)s+=g(star(9,96,46,W,c*9),{x:572,y:398});
- s+=say('Others go through Nvidia.',30,40,32)+say('Renesas goes direct.',34,580,46);
- s+=tag('Renesas',250,508,23,Y)+tag('Atom',548,512,23,Y);return s};
-if(scene==3)draw=t=>{let s=`<rect width="800" height="600" fill="${Y}"/>`;
- for(let i=0;i<16;i++){const a=i*PI/8+t/D*PI/4,b=a+PI/16;s+=pg([[600,300],[600+Math.cos(a)*900,300+sin(a)*900],[600+Math.cos(b)*900,300+sin(b)*900]],'#ffd24f',0)}
- s+=pg([[-10,520],[810,508],[810,610],[-10,610]],YD);
- const hits=[3,3.55,4.1,4.65],n=hits.filter(h=>t>=h).length,last=hits.reduce((a,h)=>t>=h?h:a,-9),k=t-last,pop=k<.35?1+.22*sin(k/.35*PI):1;
- const c={torso:B,legs:B};['la','ra','hip','head'].forEach((q,i)=>{if(i<n)c[q]=B});
- const end=sg(t,5.05,5.2)*(1-sg(t,7.3,7.5)),jump=end*Math.abs(sin((t-5.1)*7))*34;
- s+=shadow(622,528,110)+g(bot({c,eyes:k<.25?'pop':end?(Math.floor(t*2)%2?'closed':'happy'):'happy',lh:end?[-142,-286]:[-108,-88],rh:end?[142,-288]:[108,-88],hd:end?sin(t*14)*7:sin(t*PI/2)*3+(k<.25?9:0)}),{x:622+(k<.2?sin(k*80)*9:0),y:524-jump,s:1.12,sx:k<.3?1+.1*sin(k/.3*PI):1,sy:k<.3?1-.1*sin(k/.3*PI):1});
- const num=30+n*10;s+=say(num,30,250,235,B,-3,'start',pop)+say('%',L(300,322,pop>1?pop*2-1:1),150,92,O,6);
- // engineer with paint blaster
- const ent=el(sg(t,2.2,2.7))*(1-inn(sg(t,7.2,7.6))),ex=L(-140,430,ent),rec=k<.18?1:0,aim=[-52,-34,-22,-46][Math.min(3,t<3?0:Math.max(0,n-1+(k>.3?1:0)))];
- if(ent>0){const gun=pg([[-34,-14],[34,-18],[36,14],[-30,16]],O)+pg([[34,-10],[66,-14],[66,10],[36,8]],'#2d2750')+pg([[-18,-16],[-24,-50],[14,-52],[10,-18]],CY,5)+pg([[-19,-26],[11,-28],[9,-19],[-17,-17]],B,0);
-  s+=shadow(ex,562,48)+g(eng({lh:end?[-50,-60]:[44,-116],rh:end?[86,-170]:[80,-128],mouth:rec||end?'yell':'grin',look:[7,-3],tilt:end?sin(t*13)*7:rec*-9,legs:14,hair:sin(t*12)*5}),{x:ex-rec*12,y:560-end*Math.abs(sin((t-5.1)*7+1))*18,s:.62})+g(gun,{x:ex+52-rec*16,y:560-(end?112:82),r:end?-60:aim,s:.72});}
- const T=[[-108,-88],[108,-88],[0,-74],[0,-250]];hits.forEach((h,i)=>{const q=sg(t,h-.16,h),tx=622+T[i][0]*1.12,ty=524+T[i][1]*1.12;if(q>0&&q<1)s+=el2(L(470,tx,q),L(470,ty,q)-20*sin(q*PI),22,16,B);if(t>=h&&t<h+.2)s+=g(star(9,88,44,B,h),{x:tx,y:ty,s:out(sg(t,h-.05,h+.1))})});
- if(t<2.2)s+=['of a robot’s parts:','what Renesas covers','today.'].map((q,i)=>say(q,40,352+i*46,36,W,-2,'start',el(sg(t,.35,.8)))).join('');
- else if(t>4.75)s+=['of the robot is','what it wants next.'].map((q,i)=>say(q,40,352+i*46,36,W,-2,'start',el(sg(t,4.75,5.2)))).join('');
- return s+iris(Math.min(out(sg(t,0,.45))+.02,1-inn(sg(t,7.5,7.95))),622,320)};
-window.D=D;window.seek=t=>{v.innerHTML=draw(Math.floor(t*24+.001)/24)};
-await document.fonts.load('900 40px "Playfair Display Variable"');seek(1);window.ready=1;
+if(scene==1)draw=t=>{let s='';const wake=io(sg(t,3.6,4.8)),bur=sg(t,3.4,5.6),open=io(sg(t,5.9,7.3));
+ s+=`<rect width="800" height="600" fill="url(#sky)"/>`+rings(560,270,15,62,t*.35,['#ff5fa8','#8a3bd8','#ff9a4d','#3f2bd0'],.17)+stars(70,430);
+ s+=planet(108,96,.95,'pl',-14)+planet(700,70,.5,'h3',18)+cloud(330,92,.8,'h2',0)+cloud(640,420,.7,'h1',2);
+ s+=hill(470,34,'h2',1,t*.12)+hill(520,26,'h3',3,t*.2)+hill(566,20,'h1',5,t*.3);
+ const by=S(2)*9;s+=island(566,404+by,1.02)+g(eyeplant(54,'h4',0),{x:690,y:398+by})+g(eyeplant(36,'h2',2),{x:446,y:394+by,s:.8});
+ const kx=566,ky=300+by;
+ if(bur>0)s+=[0,1,2,3].map(i=>{const q=sg(t,3.4+i*.22,5.2+i*.22);return q>0&&q<1?g(petals(14,60,46,17,['aur','robe','h2','gold'][i],i*13+t*22,2),{x:kx,y:ky,s:.3+out(q)*2.8,o:(1-q)*.9}):''}).join('');
+ s+=g(bot({on:wake,bloom:wake,lh:[L(-80,-104,wake),L(62,-34+S(3)*8,wake)],rh:[L(80,104,wake),L(62,-34-S(3)*8,wake)]}),{x:kx,y:310+by-wake*(18+S(2)*6)});
+ const p=io(sg(t,1.5,3.5)),tx=206+S(1)*8,ty=300+S(2,1)*10,ck=310+by-wake*(18+S(2)*6)+4;
+ const give=io(sg(t,1.1,2));s+=g(trav({lh:[L(-26,64,give),L(24,-4,give)],rh:[L(38,98,give),L(26,-14,give)],look:[L(1,4,give),L(3,-1,give)],lid:.35,open:wake*.6}),{x:tx,y:ty,r:S(1)*3});
+ const cx=L(tx+8,kx,p)+sin(p*PI*2)*26*(1-p),cy=L(ty+10,ck,p)-sin(p*PI)*110;for(let i=1;i<9;i++){const q=p-i*.035;if(q>0&&p<1)s+=ov(L(tx+8,kx,q)+sin(q*PI*2)*26*(1-q),L(ty+10,ck,q)-sin(q*PI)*110,11-i,11-i,'glow',0)}
+ s+=g(chip(1),{x:cx,y:cy,r:p*360,s:L(.72+S(3)*.04,.46,p)});
+ s+=cap(['Renesas brings the chip.'],t,.5,3.5)+cap(['Atom brings the robot.'],t,3.9,6.3);
+ if(open>0){const R=open*820,q=[];for(let j=0;j<20;j++){const a=j*PI/10,k=R*(1+.09*sin(a*5+t*2)*(1-open));q.push([kx+cos(a)*k,ky+sin(a)*k])}const cp=cr(q,1);let w=`<rect width="800" height="600" fill="url(#sky2)"/>`+stars(40,200)+planet(120,100,1,'h4',12)+cloud(560,80,1,'bot2',1)+cloud(280,150,.7,'bot',3);
+  w+=hill(330,40,'h3',2,t*.3)+[0,1,2,3].map(i=>{const x=((i*250-t*36)%1000+1000)%1000-100;return g(mush(2.7+i%2,['h2','h4','h1','robe'][i]),{x,y:436})}).join('');
+  const C=[];for(let x=-60;x<=870;x+=31)C.push([x,424+sin(x*.016-t*2.4)*13]);for(let i=0;i<14;i++){const x=((i*66+t*46)%924)-60;w+=tube([[x,440],[x+sin(t*7+i)*9,482]],'h4',7,0)}
+  w+=ln(C,K,63)+ln(C,'h2',57)+ln(C.map(([x,y])=>[x,y-16]),'#ffb0d8',8,0,'opacity=".6"');for(let i=0;i<9;i++){const x=((i*110+t*46)%990)-90;w+=g(chip(.52,0),{x,y:384+sin(x*.016-t*2.4)*13,r:sin(x*.02-t)*10})}
+  w+=hill(486,16,'h1',4,t*.7);const bx=L(330,430,sg(t,6,11)),yy=300+S(3)*10;w+=g(chip(.46),{x:bx,y:yy+4})+g(bot({sit:0,lh:[70,30],rh:[118,24]}),{x:bx,y:yy,r:6+S(2)*3})+g(chip(.46,0),{x:bx,y:yy+4,r:6});
+  w+=g(bl([[-40,-36],[0,-40],[40,-36],[42,34],[0,38],[-42,34]],'gold',2.8,1)+ln([[-40,-10],[0,-6],[41,-10]],'#ff7a4d',9)+eyeplant(30,'h2',1).replace(/^/,'<g transform="translate(0 -36)">')+'</g>',{x:bx+112,y:yy-4,r:S(2)*5});
+  s+=`<clipPath id="po"><path d="${cp}"/></clipPath><g clip-path="url(#po)">${w}</g>`+(open<1?`<path d="${cp}" fill="none" stroke="#fff3d6" stroke-width="9"/><path d="${cp}" fill="none" stroke="#ff5fa8" stroke-width="4"/>`:'')}
+ s+=cap(['The idea: put it to work in','Renesas’s own factories.'],t,7,10.9,512);
+ return s+`<rect width="800" height="600" fill="#1d1065" opacity="${Math.max(1-io(sg(t,0,.5)),io(sg(t,10.5,11)))}"/>`};
+if(scene==2)draw=t=>{let s=`<rect width="800" height="600" fill="url(#sky3)"/>`+rings(402,168,16,56,t/D*4,['#ff7fb0','#5a2bd0'],.13)+stars(64,430)+hill(330,20,'h1',1,0)+cloud(690,330,.7,'h2',2);
+ const Y=[88,146,204,262],N=['TI','STMicro','Infineon','NXP'],flow=(q,c,n,sp,rr)=>[...Array(n)].map((_,i)=>{const k=(t/D*sp+i/n)%1,f=k*(q.length-1),j=Math.floor(f),e=f-j;return ov(L(q[j][0],q[Math.min(j+1,q.length-1)][0],e),L(q[j][1],q[Math.min(j+1,q.length-1)][1],e),rr,rr,c,0)}).join('');
+ const curve=(a,b,m)=>[...Array(17)].map((_,i)=>{const k=i/16;return[L(a[0],b[0],k),L(a[1],b[1],io(k))+sin(k*PI*2+2*PI*t*2/D+m)*7]});
+ Y.forEach((y,i)=>{const q=curve([170,y],[350,170],i);s+=tube(q,['h3','h2','h3','h2'][i],9,0)+flow(q,'cy',3,4,9)});
+ const o=curve([450,170],[650,150],2);s+=tube(o,'moss',12,0)+flow(o,'cy',4,4,11);
+ Y.forEach((y,i)=>{s+=g([0,1,2].map(j=>tube([[-10+j*10,14],[-12+j*11+S(2,j+i)*5,30],[-9+j*10+S(2,j+i+1)*7,42]],'aur',2.6,0)).join('')+chip(.44,0),{x:162,y:y+S(2,i)*5});s+=say(N[i],130,y+8,22,1,'end')});
+ s+=ov(402,168,118,118,'cy',0,'opacity=".5"')+petals(16,60,24,11,'gold',t/D*90).replace(/^/,'<g transform="translate(402 168)">')+'</g>'+ov(402,168,64,64,'moon',3)+ov(380,136,9,7,'#8fd878',0)+ov(430,196,11,8,'#8fd878',0)+[-1,1].map(d=>ov(402+d*21,158,11,12,'#fffbe8')+ov(402+d*21+S(1)*3,161,5,6,K,0)).join('')+ln([[384,186],[402,197],[421,186]],K,3.2)+ov(364,182,8,5,'#ff8ad0',0)+ov(441,182,8,5,'#ff8ad0',0);
+ s+=[0,1].map(i=>g(bot({grey:1}),{x:672+i*72,y:150+i*26+S(1,i*2)*7,s:.42})).join('')+say('Nvidia',402,276,25,1,'middle');
+ s+=hill(486,20,'h3',2,0)+hill(556,14,'h2',4,0);
+ const A=[...Array(21)].map((_,i)=>{const k=i/20;return[L(196,628,k),430-sin(k*PI)*46+sin(k*PI*2+2*PI*t*2/D)*5]});['#ff4f8a','#ff9a4d','#ffe27a','#4fe0a8','#4fb0ff','#a87bff'].forEach((c,i)=>s+=ln(A.map(([x,y])=>[x,y-22+i*9]),i==0||i==5?K:c,i==0||i==5?14:0));['#ff4f8a','#ff9a4d','#ffe27a','#4fe0a8','#4fb0ff','#a87bff'].forEach((c,i)=>s+=ln(A.map(([x,y])=>[x,y-22+i*9]),c,9.5));
+ for(let i=0;i<4;i++){const k=(t/D*2+i/4)%1,f=k*20,j=Math.floor(f),e=f-j,m=Math.min(1,k*7,(1-k)*7);s+=g(chip(.62),{x:L(A[j][0],A[Math.min(20,j+1)][0],e),y:L(A[j][1],A[Math.min(20,j+1)][1],e)-30-S(4,i)*5,r:k*360,s:Math.max(.01,m)})}
+ s+=g(eyeplant(44,'h4',1),{x:300,y:500,s:.9})+g(mush(.9,'h4'),{x:478,y:498})+g(eyeplant(30,'h2',3),{x:520,y:500,s:.8});
+ s+=g(trav({lh:[56,12],rh:[84,-8],look:[4,0],lid:.35}),{x:126,y:424+S(1)*7,s:.76});s+=g(bot({lh:[-96,0+S(2)*6],rh:[92,-20-S(2)*6]})+g(chip(.46),{y:4}),{x:682,y:440+S(1,2)*7,s:.82});
+ s+=say('Renesas',222,514,24,1,'middle')+say('Atom',588,520,24,1,'middle');
+ return s+say('Others go through Nvidia.',34,46,33)+say('Renesas goes direct.',34,580,44)};
+if(scene==3)draw=t=>{const f=L(.3,.7,io(sg(t,3.1,5.2))),gl=io(sg(t,4.6,5.6));let s=`<rect width="800" height="600" fill="url(#sky)"/>`+rings(584,290,16,58,t*.4,['#ffb84d','#f0418f'],.15)+stars(60,440);
+ for(let i=0;i<20;i++)s+=g(`<path d="M-9 -150L0 ${-560}L9 -150Z" fill="#fff0b0" opacity="${.05+gl*.2}"/>`,{x:584,y:290,r:i*18+t*7});
+ s+=planet(716,84,.62,'h3',14)+cloud(70,470,.8,'h1',0)+hill(498,24,'h2',2,t*.12)+hill(548,18,'h3',4,t*.2);
+ s+=g(petals(18,96,54,18,'h4',t*9)+petals(18,84,34,14,'aur',-t*12),{x:584,y:288,s:1+gl*.16+S(2)*.02});
+ const y=304+S(2)*10-gl*12,by=430,ty=y+118,H=290,lv=ty-H*f;const wv=k=>{const q=[];for(let x=440;x<=730;x+=18)q.push([x,lv+sin(x*.05+t*3+k)*6]);return cr(q)+`L730 700L440 700Z`};
+ const B=(o={})=>g(bot({lh:[-92,L(62,-20,gl)],rh:[92,L(62,-20,gl)],on:1,bloom:.4+gl*.6,...o}),{x:584,y});
+ s+=B();// liquid clipped to robot silhouette
+ const sil=B().replace(/url\(#[a-z0-9]+\)/g,'#fff').replace(/(fill|stroke)="#[0-9a-f]{3,6}"/g,'$1="#fff"').replace(/opacity="[^"]*"/g,'opacity="1"');
+ s+=`<mask id="mk">${sil}</mask><g mask="url(#mk)"><path d="${wv(0)}" fill="url(#liq)" opacity=".74"/><path d="${wv(0).split('L730')[0]}" fill="none" stroke="#eafffb" stroke-width="4"/>${[...Array(16)].map((_,i)=>{const k=(t*.22+i*.13)%1;return ov(500+(i*53)%170,L(ty,lv,k),2+i%3,2+i%3,'#eafffb',0,`opacity="${1-k}"`)}).join('')}</g>`;
+ s+=g(chip(.46),{x:584,y:y+4});
+ const n=Math.round(f*100);s+=`<g transform="translate(34 ${262+S(2)*5})"><text font-size="236" letter-spacing="-8" stroke="${K}" stroke-width="16" stroke-linejoin="round" paint-order="stroke" fill="url(#gold)">${n}</text><text x="278" y="-86" font-size="92" stroke="${K}" stroke-width="11" stroke-linejoin="round" paint-order="stroke" fill="#7dffe0">%</text></g>`;
+ const c=(q,a,b)=>q.map((x,i)=>say(x,44,352+i*46,36,io(sg(t,a,a+.6))*(1-io(sg(t,b-.4,b))))).join('');
+ s+=c(['of a robot’s parts:','what Renesas covers','today.'],.4,3.2)+c(['of the robot is','what it wants next.'],4.9,8.9);
+ return s+`<rect width="800" height="600" fill="#1d1065" opacity="${Math.max(1-io(sg(t,0,.5)),io(sg(t,8.5,9)))}"/>`};
+window.D=D;window.seek=t=>{T=t;say.l=0;v.innerHTML=defs+draw(t)};
+await document.fonts.load('800 40px "Playfair Display Variable"');seek(1);window.ready=1;
 </script>

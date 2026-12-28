@@ -1,124 +1,137 @@
-<!doctype html><meta charset=utf-8>
-<style>
-@import "/node_modules/@fontsource-variable/playfair-display/index.css";
-@import "/node_modules/@fontsource-variable/inter/index.css";
-*{box-sizing:border-box}body{margin:0;width:800px;height:600px;overflow:hidden;position:relative}
-canvas,#ui{position:absolute;inset:0;width:800px;height:600px}
-.cap{position:absolute;left:48px;bottom:44px;font:500 38px/1.16 "Playfair Display Variable";letter-spacing:-.005em}
-.top .cap{bottom:auto;top:44px}.mid .cap{bottom:auto;top:356px}.lab{position:absolute;transform:translate(-50%,-50%);font:500 17px "Inter Variable";white-space:nowrap}
-.num{position:absolute;left:42px;top:104px;font:400 210px/1 "Playfair Display Variable";letter-spacing:-.045em;font-feature-settings:"lnum"}
-.num span{font-size:.4em;vertical-align:.86em;margin-left:.1em;letter-spacing:0}
-</style>
-<canvas id=c></canvas><div id=ui></div>
-<script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
-<script type=module>
-import * as T from 'three';
-import {RoundedBoxGeometry as RB} from 'three/addons/geometries/RoundedBoxGeometry.js';
-const Q=new URLSearchParams(location.search),n=+Q.get('scene')||1,N=+Q.get('n')||16,dark=n==2;
-ui.style.color=dark?'#f1efea':'#17181a';
-const PI=Math.PI,W=800*devicePixelRatio,H=600*devicePixelRatio;
-const r=new T.WebGLRenderer({canvas:c,preserveDrawingBuffer:true});r.setSize(W,H,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.NoToneMapping;
-const s=new T.Scene(),cam=new T.PerspectiveCamera(24,4/3,.1,200);
-// studio reflections: softboxes in a dim room
-{const e=new T.Scene();e.background=new T.Color(dark?'#050506':'#8d8d8f');const p=(w,h,x,y,z,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(i,i,i),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};
- p(9,5,-2,9,3,dark?7:5);p(2.2,11,-10,2,2,dark?6:5);p(1.6,11,10,3,-1,dark?4:3.5);p(5,1.2,2,3,11,dark?1.2:1.6);
- if(!dark){const f=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshBasicMaterial({color:'#77777a'}));f.rotation.x=-PI/2;f.position.y=-5;e.add(f)}
- s.environment=new T.PMREMGenerator(r).fromScene(e,.015).texture;s.environmentIntensity=dark?.75:.5}
-const light=(i,col,sz,ext)=>{const l=new T.DirectionalLight(col,i);l.castShadow=true;l.shadow.mapSize.set(sz,sz);l.shadow.radius=2.5;l.shadow.bias=-.0006;l.shadow.normalBias=.02;Object.assign(l.shadow.camera,{left:-ext,right:ext,top:ext,bottom:-ext,near:1,far:60});s.add(l,l.target);return l};
-const key=light(dark?2.3:1.75,'#fff8ef',2048,11),sky=light(dark?.55:1.5,'#f3f6ff',1024,12);const aim=new T.Vector3(0,3,0);
-const M=(color,o)=>new T.MeshPhysicalMaterial({color,...o});
-const por=()=>M('#efeeeb',{roughness:.3,clearcoat:.55,clearcoatRoughness:.18}),P=por(),
- GR=M('#1d1e21',{roughness:.42,metalness:.35}),LQ=M('#08080a',{roughness:.16,clearcoat:1,clearcoatRoughness:.06}),
- BR0=M('#d9ae62',{metalness:1,roughness:.24}),ST=M('#6d6f75',{metalness:.9,roughness:.34}),
- WF=(()=>{const k=document.createElement('canvas');k.width=k.height=1024;const x=k.getContext('2d');x.fillStyle='#d8d2c8';x.fillRect(0,0,1024,1024);for(let i=0;i<22;i++)for(let j=0;j<22;j++){const u=i*46+10,v=j*46+10,d=Math.hypot(u+21-512,v+21-512);if(d>470)continue;const h=(i*7+j*13)%5;x.fillStyle=['#b9a98e','#c3b49a','#ad9d84','#bfb09a','#b4a58c'][h];x.fillRect(u,v,42,42);x.fillStyle='rgba(60,50,40,.28)';x.fillRect(u+6,v+6,14,18);x.fillRect(u+24,v+8,12,28);x.fillStyle='rgba(255,250,235,.35)';x.fillRect(u+6,v+28,14,8)}
- const tx=new T.CanvasTexture(k);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;return M('#ffffff',{map:tx,metalness:.85,roughness:.24})})();
-const BR=BR0;const mesh=(g,m,x=0,y=0,z=0,p=s)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p&&p.add(o);return o};
-const lathe=(pts,m,sx,sz,x,y,z,p)=>{const cu=new T.SplineCurve(pts.map(q=>new T.Vector2(...q)));const o=mesh(new T.LatheGeometry(cu.getPoints(48),64),m,x,y,z,p);o.scale.set(sx,1,sz);return o};
-// seamless sweep
-{const col=dark?'#111215':'#cfcfd0',pts=[];for(let z=34;z>=-9;z-=1)pts.push([0,z]);for(let a=0;a<=PI/2+.001;a+=PI/40)pts.push([9-9*Math.cos(a),-9-9*Math.sin(a)]);for(let y=10;y<40;y+=2)pts.push([y,-18]);
- const v=[],ix=[];pts.forEach(([y,z])=>v.push(-60,y,z,60,y,z));for(let i=0;i<pts.length-1;i++){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const o=new T.Mesh(g,M(col,dark?{roughness:.38,metalness:.1}:{roughness:.92,envMapIntensity:.6}));o.material.side=T.DoubleSide;o.receiveShadow=true;s.add(o)}
-const cl=x=>Math.min(1,Math.max(0,x)),sg=(t,a,b)=>cl((t-a)/(b-a)),L=(a,b,x)=>a+(b-a)*x,io=x=>x*x*x*(x*(x*6-15)+10),V=(...a)=>new T.Vector3(...a);
-function chip(k=1,BR=BR0){const g=new T.Group();g.scale.setScalar(k);mesh(new RB(1,1,.1,5,.03),LQ,0,0,0,g);mesh(new RB(1.03,1.03,.028,3,.012),BR,0,0,-.012,g);
- mesh(new RB(.58,.58,.05,5,.02),BR,0,0,.045,g);mesh(new RB(.5,.5,.02,4,.008),LQ,0,0,.066,g);mesh(new T.CircleGeometry(.022,24),BR,-.19,.19,.0775,g);
- const pg=new RB(.034,.13,.026,2,.01);for(let i=0;i<13;i++)for(let k2=0;k2<4;k2++){const o=new T.Mesh(pg,BR);const a=k2*PI/2,u=(i-6)*.068;o.position.set(Math.cos(a)*u-Math.sin(a)*.555,Math.sin(a)*u+Math.cos(a)*.555,-.012);o.rotation.z=a;o.castShadow=true;g.add(o)}return g}
-function robot(){const g=new T.Group(),R={g,parts:{}};const m=k=>R.parts[k]=por();
- R.hip=new T.Group();R.hip.position.y=3.62;g.add(R.hip);
- lathe([[0,-.42],[.3,-.4],[.5,-.16],[.53,.1],[.42,.27],[0,.3]],m('hip'),1,.74,0,0,0,R.hip);
- lathe([[.36,0],[.31,.2],[.33,.42],[.4,.56]],GR,1,.78,0,.22,0,R.hip);[.36,.47,.58].forEach(y=>{const o=mesh(new T.TorusGeometry(.325,.012,10,64),ST,0,y,0,R.hip);o.rotation.x=PI/2;o.scale.y=.78});
- R.chest=new T.Group();R.chest.position.y=.72;R.hip.add(R.chest);
- lathe([[0,-.06],[.38,-.04],[.55,.2],[.72,.75],[.76,1.15],[.62,1.5],[.3,1.68],[0,1.72]],m('torso'),1.06,.66,0,0,0,R.chest);
- R.well=new T.Group();R.well.position.set(0,.98,.485);R.well.rotation.x=-.035;R.chest.add(R.well);
- const d=mesh(new T.CylinderGeometry(.33,.33,.09,80),GR,0,0,0,R.well);d.rotation.x=PI/2;R.ring=mesh(new T.TorusGeometry(.335,.016,16,96),new T.MeshPhysicalMaterial({color:'#d9ae62',metalness:1,roughness:.22,emissive:'#ffc874',emissiveIntensity:0}),0,0,.045,R.well);
- R.neck=new T.Group();R.neck.position.y=1.66;R.chest.add(R.neck);mesh(new T.CylinderGeometry(.13,.17,.42,40),GR,0,.12,0,R.neck);[.06,.14,.22].forEach(y=>{const o=mesh(new T.TorusGeometry(.15,.01,8,48),ST,0,y,0,R.neck);o.rotation.x=PI/2});
- R.head=new T.Group();R.head.position.y=.3;R.neck.add(R.head);
- lathe([[0,-.02],[.2,.0],[.33,.2],[.4,.55],[.37,.85],[.22,1.03],[0,1.08]],m('head'),1,1.12,0,0,0,R.head);
- const vis=mesh(new T.SphereGeometry(1,72,48,PI/2-1.02,2.04,.92,1.12),LQ,0,.56,.028,R.head);vis.scale.set(.405,.5,.455);
- R.eye=new T.MeshBasicMaterial({color:new T.Color(0,0,0)});const e=mesh(new T.TorusGeometry(.478,.012,10,64,.62),R.eye,0,.62,.028,R.head);e.rotation.set(PI/2,0,PI/2-.31);e.castShadow=false;
- const seg=(len,a,b,mt,p)=>lathe([[0,0],[a*.8,-.02],[a,-len*.18],[(a+b)/2*1.04,-len*.55],[b,-len*.9],[b*.7,-len],[0,-len-.01]],mt,1,1,0,0,0,p);
- const joint=(rad,w,p,y=0)=>{const o=mesh(new T.CylinderGeometry(rad,rad,w,48),GR,0,y,0,p);o.rotation.z=PI/2;[-1,1].forEach(d=>{const q=mesh(new T.TorusGeometry(rad*.72,.012,10,48),BR,d*w/2,y,0,p);q.rotation.y=PI/2})};
- R.arms=[-1,1].map(d=>{const a=new T.Group();a.position.set(d*.88,1.3,0);R.chest.add(a);mesh(new T.SphereGeometry(.235,48,32),d<0?m('shL'):m('shR'),0,0,0,a);
-  const u=new T.Group();u.position.y=-.16;a.add(u);seg(1.0,.17,.135,m(d<0?'uaL':'uaR'),u);const f=new T.Group();f.position.y=-1.27;a.add(f);joint(.13,.27,f);const l=new T.Group();l.position.y=-.1;f.add(l);seg(.98,.15,.095,m(d<0?'faL':'faR'),l);
-  const h=new T.Group();h.position.y=-1.14;f.add(h);mesh(new RB(.1,.26,.22,4,.045),GR,0,-.08,0,h);const fing=[0,1,2,3].map(i=>{const k=new T.Group();k.position.set(0,-.2,(i-1.5)*.056);h.add(k);mesh(new T.CapsuleGeometry(.023,.24-Math.abs(i-1.4)*.03,6,12),GR,0,-.13,0,k);return k});const th=new T.Group();th.position.set(-d*.02,-.05,.12);th.rotation.x=-.55;h.add(th);mesh(new T.CapsuleGeometry(.026,.15,6,12),GR,0,-.1,0,th);return{a,f,h,fing}});
- R.legs=[-1,1].map(d=>{const a=new T.Group();a.position.set(d*.285,-.22,0);R.hip.add(a);seg(1.5,.235,.165,m(d<0?'thL':'thR'),a);const f=new T.Group();f.position.y=-1.6;a.add(f);joint(.15,.3,f);const l=new T.Group();l.position.y=-.1;f.add(l);seg(1.42,.175,.1,m(d<0?'snL':'snR'),l);const b=mesh(new RB(.27,.17,.66,6,.08),GR,0,-1.7,.12,f);return{a,f,b}});
- R.pose=(o={})=>{const{armX=0,elbow=-.16,out=.07,nod=0,turn=0,curl=.16,inn=0}=o;R.arms.forEach((A,i)=>{const d=i?1:-1;A.a.rotation.set(armX,0,d*(out));A.f.rotation.set(elbow,0,-d*inn);A.fing.forEach(k=>k.rotation.x=-curl)});R.head.rotation.set(nod,turn,0)};
- R.glow=k=>{R.eye.color.setRGB(k*4.2,k*3.9,k*3.5);R.ring.material.emissiveIntensity=k*.55};R.pose();return R}
-// accumulation: averages many jittered renders for soft shadows, ambient occlusion, depth of field and antialiasing
-const rt=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType}),ac=new T.WebGLRenderTarget(W,H,{type:T.FloatType,depthBuffer:false});
-const ortho=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2)),qs=new T.Scene();qs.add(quad);const vs='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
-const add=new T.ShaderMaterial({uniforms:{t:{value:rt.texture},k:{value:1/N}},vertexShader:vs,fragmentShader:'uniform sampler2D t;uniform float k;varying vec2 u;void main(){gl_FragColor=vec4(min(texture2D(t,u).rgb,vec3(6.))*k,1.);}',blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,depthTest:false,depthWrite:false,transparent:true});
-const fin=new T.ShaderMaterial({uniforms:{t:{value:ac.texture},e:{value:dark?1.7:1.04},f:{value:0},fc:{value:new T.Color(dark?'#0b0c0e':'#d9d9da')}},vertexShader:vs,fragmentShader:`uniform sampler2D t;uniform float e,f;uniform vec3 fc;varying vec2 u;
- float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
- void main(){vec3 x=texture2D(t,u).rgb*e;vec2 q=u-.5;x*=1.-dot(q,q)*${dark?'.9':'.42'};x*=.82;x=(x*(2.51*x+.03))/(x*(2.43*x+.59)+.14);x=pow(clamp(x,0.,1.),vec3(1./2.2));x=mix(x,pow(fc,vec3(1./2.2)),f);gl_FragColor=vec4(x+(h(u*917.)-.5)/255.,1.);}`,depthTest:false});
-const hal=(i,b)=>{let f=1,q=0;while(i>0){f/=b;q+=f*(i%b);i=Math.floor(i/b)}return q};
-function shoot(pos,tgt,ap,fade=0){r.setRenderTarget(ac);r.setClearColor(0,0);r.clear();cam.position.copy(pos);cam.lookAt(tgt);cam.updateMatrixWorld();const rx=V().setFromMatrixColumn(cam.matrixWorld,0),uy=V().setFromMatrixColumn(cam.matrixWorld,1);
- const kd=V(-7,11,9);
- for(let i=0;i<N;i++){const a=hal(i+1,2)*2*PI,b=Math.sqrt(hal(i+1,3)),j=hal(i+1,5),k=hal(i+1,7);
-  key.target.position.copy(aim);key.position.copy(aim).add(kd).add(V(Math.cos(a)*b*3,Math.sin(a)*b*2.2,Math.sin(a)*b*2.4));
-  const z=Math.sqrt(1-hal(i+1,2)*.92),ph=hal(i+1,3)*2*PI,q=Math.sqrt(1-z*z);sky.target.position.copy(aim);sky.position.copy(aim).add(V(q*Math.cos(ph),z,q*Math.sin(ph)).multiplyScalar(24));
-  const la=j*2*PI,lr=Math.sqrt(k)*ap;cam.position.copy(pos).addScaledVector(rx,Math.cos(la)*lr).addScaledVector(uy,Math.sin(la)*lr);cam.lookAt(tgt);cam.setViewOffset(W,H,hal(i+1,2)-.5,hal(i+1,3)-.5,W,H);
-  r.setRenderTarget(rt);r.setClearColor(0,1);r.clear();r.render(s,cam);quad.material=add;r.autoClear=false;r.setRenderTarget(ac);r.render(qs,ortho);r.autoClear=true}
- cam.clearViewOffset();cam.position.copy(pos);cam.lookAt(tgt);cam.updateMatrixWorld();fin.uniforms.f.value=fade;quad.material=fin;r.setRenderTarget(null);r.render(qs,ortho)}
-const caps=l=>{ui.insertAdjacentHTML('beforeend',l.map(q=>`<div class=cap>${q[0]}</div>`).join(''));const e=[...ui.querySelectorAll('.cap')];return t=>l.forEach(([,a,b],i)=>{e[i].style.opacity=io(sg(t,a,a+.9))*(1-io(sg(t,b-.6,b)))})};
-const lab=(x,p,o='')=>{const e=document.createElement('div');e.className='lab';e.textContent=x;e.style.cssText=o;ui.append(e);return()=>{const v=p().project(cam);e.style.left=(v.x+1)*400+'px';e.style.top=(1-v.y)*300+'px'}};
-let D,draw;
-if(n==1){D=10;document.body.classList.add('top');const cp=caps([['Renesas brings<br>the chip.',.4,3.5],['Atom brings<br>the robot.',4.1,6.5],['The idea: work in<br>Renesas’s own<br>factories.',7,9.8]]);
- const R=robot();s.add(R.g);const C=chip();s.add(C);const A=new T.Group(),B=new T.Group();s.add(A,B);
- mesh(new T.CylinderGeometry(.62,.62,4.1,96),P,-2.35,2.05,2.1,A);mesh(new T.CylinderGeometry(.632,.632,.03,96),BR,-2.35,4.02,2.1,A);
- mesh(new RB(26,.22,1.5,6,.08),LQ,0,3.0,1.75,B);mesh(new RB(26,.03,1.53,3,.012),BR,0,2.87,1.75,B);for(let i=-3;i<=3;i++)mesh(new RB(.16,2.86,1.1,4,.05),GR,i*3.4+3.3,1.43,1.75,B);
- const row=[...Array(13)].map(()=>{const w=mesh(new T.CylinderGeometry(.5,.5,.022,96),WF,0,0,0,B);return w});const W0=mesh(new T.CylinderGeometry(.74,.74,.024,120),WF,0,0,0,B);
- draw=t=>{const b=t>=6.7;A.visible=!b;B.visible=b;let pos,tgt,ap;
-  if(!b){const p=io(sg(t,2.7,4.5)),wake=io(sg(t,4.6,5.5));R.g.position.set(0,0,0);R.g.rotation.y=-.12;R.pose({nod:L(.36,0,wake),turn:L(0,-.12,wake)});R.hip.rotation.x=0;R.glow(wake);R.g.updateMatrixWorld(true);
-   const w=R.well.getWorldPosition(V()),wq=R.well.getWorldQuaternion(new T.Quaternion()),nr=V(0,0,1).applyQuaternion(wq);const st=V(-2.35,4.74,2.1),pre=w.clone().addScaledVector(nr,L(.9,.075,io(sg(t,3.8,4.6))));
-   C.position.lerpVectors(st,pre,p);C.position.y+=Math.sin(p*PI)*.22;const q0=new T.Quaternion().setFromEuler(new T.Euler(0,L(-.55,.5,t/3.6),0));C.quaternion.copy(q0).slerp(wq,p);C.scale.setScalar(L(1,.42,p));
-   const m=io(sg(t,2.5,4.7));pos=V(L(-3.1,-2.2,m)+t*.05,L(5.15,5.8,m),L(8.8,10.6,m));tgt=V(L(-1.62,-1.12,m),L(4.72,5.42,m),L(2.1,.3,m));ap=L(.1,.07,m);aim.set(L(-1.5,0,m),3.4,L(1.5,0,m))}
-  else{const u=t-6.7;R.g.position.set(1.5,0,0);R.g.rotation.y=-.16;const l=io(sg(t,6.9,8.9));R.pose({armX:L(-.3,-.42,l),elbow:L(-1.0,-1.08,l),out:-.04,inn:.12,curl:-.04,nod:.32,turn:-.05});R.glow(1);R.g.updateMatrixWorld(true);
-   const h=R.arms.map(q=>q.h.localToWorld(V(0,-.3,.02))),mid=h[0].clone().lerp(h[1],.5);W0.position.copy(mid).add(V(0,.085,.1));W0.rotation.set(L(.02,.1,l),t*.12,0);
-   C.position.copy(R.well.localToWorld(V(0,0,.075)));C.quaternion.copy(R.well.getWorldQuaternion(new T.Quaternion()));C.scale.setScalar(.42);
-   row.forEach((w,i)=>{const x=((i*1.75+u*.42)%22.75)-11.4;w.position.set(x,3.125,1.75);w.visible=Math.abs(x-.65)>1.15||1;});
-   pos=V(L(-3.2,-2.0,u/3.3),6.9,14.6);tgt=V(L(.1,.3,u/3.3),4.5,.9);ap=.07;aim.set(0,3.4,.5)}
-  shoot(pos,tgt,ap,Math.max(1-io(sg(t,0,.5)),io(sg(t,6.25,6.65))*(1-io(sg(t,6.72,7.2))),io(sg(t,9.55,10))));cp(t)}}
-if(n==2){D=8;cam.fov=22;cam.updateProjectionMatrix();key.color.set('#fff3e2');
- const nm=['TI','STMicro','Infineon','NXP'],z=[-5.4,-4.05,-2.7,-1.35],hz=-3.375,dz=2.75;
- const th=(q,m,rad)=>{const cu=new T.CatmullRomCurve3(q.map(a=>V(...a)),false,'centripetal');mesh(new T.TubeGeometry(cu,140,rad,14),m);return cu};
- z.forEach(a=>{const g=chip(.95,ST);g.rotation.x=-PI/2;g.position.set(-4.7,.14,a);s.add(g)});
- const up=z.map(a=>th([[-4.15,.1,a],[-3.1,.1,a],[-1.9,.1,L(a,hz,.62)],[-.6,.1,hz]],ST,.022)),mid=th([[.6,.1,hz],[4.3,.1,hz]],ST,.03);
- mesh(new T.SphereGeometry(1.02,96,64),LQ,0,1.02,hz);const hr=mesh(new T.TorusGeometry(1.03,.014,12,128),ST,0,1.02,hz);hr.rotation.x=PI/2;
- const fig=(x,zz,k)=>{const R=robot();R.g.scale.setScalar(k);R.g.position.set(x,0,zz);R.g.rotation.y=-.5;s.add(R.g);return R};const g1=[fig(4.75,hz-.7,.34),fig(5.6,hz-.2,.34)];g1.forEach(R=>{Object.values(R.parts).forEach(m=>m.color.set('#6f7176'));R.glow(.12)});
- const RC=chip(1.6);RC.rotation.x=-PI/2;RC.position.set(-4.5,.2,dz);s.add(RC);const dl=th([[-3.55,.13,dz],[4.2,.13,dz]],BR,.05);const A=fig(4.65,dz,.52);A.glow(1);const ac2=chip(.42);ac2.position.z=.075;A.well.add(ac2);
- const bead=(rad,k)=>{const o=mesh(new T.SphereGeometry(rad,24,16),new T.MeshBasicMaterial({color:new T.Color(4*k,3.3*k,2.1*k)}));o.castShadow=false;return o};const b1=up.map(()=>[bead(.05,.55),bead(.05,.55)]),b2=[0,1,2,3].map(()=>bead(.055,.55)),b3=[0,1,2].map(()=>{const k=chip(.5);k.rotation.x=-PI/2;s.add(k);return k});
- const g='color:#a9abb1;font-size:16px';const ls=[...nm.map((x,i)=>lab(x,()=>V(-5.4,.1,z[i]),g+';transform:translate(-100%,-50%)')),lab('Nvidia',()=>V(0,0,hz+1.55),g),lab('Robot makers',()=>V(3.1,0,hz+.75),g),lab('Renesas',()=>V(-4.5,0,dz+1.4)),lab('Atom',()=>V(4.65,0,dz+.95))];
- ui.insertAdjacentHTML('beforeend','<div class=cap style="top:38px;bottom:auto;font-size:28px;color:#a9abb1">Others go through Nvidia.</div><div class=cap style="bottom:38px">Renesas goes direct.</div>');
- draw=t=>{const u=t/D,S=Math.sin(u*2*PI),e=(o,p)=>o.scale.setScalar(Math.max(.001,Math.min(1,p*9,(1-p)*9)));
-  b1.forEach((a,i)=>a.forEach((o,j)=>{const p=(u*2+j/2+i*.13)%1;o.position.copy(up[i].getPointAt(p)).y+=.03;e(o,p)}));b2.forEach((o,j)=>{const p=(u*2+j/4)%1;o.position.copy(mid.getPointAt(p)).y+=.03;e(o,p)});
-  b3.forEach((o,j)=>{const p=(u+j/3)%1;o.position.copy(dl.getPointAt(p)).y+=.14;e(o,p);o.scale.multiplyScalar(.62)});A.pose({turn:S*.12});g1.forEach(R=>R.pose({nod:.18}));
-  aim.set(0,0,0);shoot(V(S*.7,15.2,20.5),V(.05,.35,-.35),.1,0);ls.forEach(f=>f())}}
-if(n==3){D=9;const cp=caps([['of a robot’s parts:<br>what Renesas<br>covers today.',.5,3.4],['of the robot<br>is what it wants next.',4.9,8.7]]);document.body.classList.add('mid');ui.insertAdjacentHTML('beforeend','<div class=num></div>');const nu=ui.querySelector('.num');
- const R=robot();R.g.position.x=1.75;s.add(R.g);const k=chip(.42);k.position.z=.075;R.well.add(k);R.glow(1);
- const ord=[['torso'],['shL','shR'],['thL','thR'],['hip'],['uaL','uaR'],['faL','faR'],['snL','snR']],w=new T.Color('#efeeeb'),g=new T.Color('#d9ae62');
- draw=t=>{ord.forEach((a,i)=>{const p=i<3?1:io(sg(t,3+(i-3)*.42,3.9+(i-3)*.42));a.forEach(q=>{const m=R.parts[q];m.color.copy(w).lerp(g,p);m.metalness=p;m.roughness=L(.3,.25,p);m.clearcoat=.55*(1-p)})});
-  R.g.rotation.y=L(-.62,.42,io(t/D)*.5+t/D*.5);R.pose({turn:L(.2,-.2,t/D),out:.09});nu.innerHTML=Math.round(L(30,70,io(sg(t,3.1,5.1))))+'<span>%</span>';nu.style.opacity=io(sg(t,.2,1))*(1-io(sg(t,8.2,8.7)));
-  aim.set(1.5,3.2,0);shoot(V(-.35,5.1,21.5),V(-.1,3.62,0),.12,Math.max(1-io(sg(t,0,.5)),io(sg(t,8.5,9))));cp(t)}}
-window.D=D;window.seek=draw;
-await document.fonts.load('500 40px "Playfair Display Variable"');await document.fonts.load('500 17px "Inter Variable"');draw(1);window.ready=1;
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../studio.css" />
+<canvas id="c"></canvas>
+<div id="ui"></div>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import { T, V, ease, lerp, run, seg, studio } from "../studio.js";
+const { PI } = Math;
+
+run({
+  1: {
+    D: 10,
+    poster: 2.1,
+    setup() {
+      const S = studio();
+      const caps = S.captions([["Renesas brings<br>the chip.", 0.4, 3.5], ["Atom brings<br>the robot.", 4.1, 6.5], ["The idea: work in<br>Renesas’s own<br>factories.", 7, 9.8]]);
+      const R = S.robot(), C = S.chip(), A = new T.Group(), B = new T.Group();
+      S.scene.add(A, B);
+      S.plinth(-2.35, 2.1, 4.1, 0.62, A);
+      S.table(1.75, 3.11, B);
+      const row = [...Array(13)].map(() => S.wafer(0.5, B)), held = S.wafer(0.74, B);
+      return (t) => {
+        const plant = t >= 6.7;
+        A.visible = !plant;
+        B.visible = plant;
+        let pos, target, aperture;
+        if (!plant) {
+          const p = ease(seg(t, 2.7, 4.5)), wake = ease(seg(t, 4.6, 5.5)), m = ease(seg(t, 2.5, 4.7));
+          R.g.position.set(0, 0, 0);
+          R.g.rotation.y = -0.12;
+          R.pose({ nod: lerp(0.36, 0, wake), turn: lerp(0, -0.12, wake) });
+          R.glow(wake);
+          R.g.updateMatrixWorld(true);
+          const well = R.well.getWorldPosition(V()), q = R.well.getWorldQuaternion(new T.Quaternion()), out = V(0, 0, 1).applyQuaternion(q);
+          C.position.lerpVectors(V(-2.35, 4.74, 2.1), well.addScaledVector(out, lerp(0.9, 0.075, ease(seg(t, 3.8, 4.6)))), p);
+          C.position.y += Math.sin(p * PI) * 0.22;
+          C.quaternion.setFromEuler(new T.Euler(0, lerp(-0.55, 0.5, t / 3.6), 0)).slerp(q, p);
+          C.scale.setScalar(lerp(1, 0.42, p));
+          pos = V(lerp(-3.1, -2.2, m) + t * 0.05, lerp(5.15, 5.8, m), lerp(8.8, 10.6, m));
+          target = V(lerp(-1.62, -1.12, m), lerp(4.72, 5.42, m), lerp(2.1, 0.3, m));
+          aperture = lerp(0.1, 0.07, m);
+          S.aim.set(lerp(-1.5, 0, m), 3.4, lerp(1.5, 0, m));
+        } else {
+          const u = t - 6.7, l = ease(seg(t, 6.9, 8.9));
+          R.g.position.set(1.5, 0, 0);
+          R.g.rotation.y = -0.16;
+          R.pose({ armX: lerp(-0.3, -0.42, l), elbow: lerp(-1, -1.08, l), out: -0.04, inn: 0.12, curl: -0.04, nod: 0.32, turn: -0.05 });
+          R.glow(1);
+          R.g.updateMatrixWorld(true);
+          const [a, b] = R.arms.map((k) => k.h.localToWorld(V(0, -0.3, 0.02)));
+          held.position.copy(a.lerp(b, 0.5)).add(V(0, 0.085, 0.1));
+          held.rotation.set(lerp(0.02, 0.1, l), t * 0.12, 0);
+          C.position.copy(R.well.localToWorld(V(0, 0, 0.075)));
+          C.quaternion.copy(R.well.getWorldQuaternion(new T.Quaternion()));
+          C.scale.setScalar(0.42);
+          row.forEach((w, i) => w.position.set(((i * 1.75 + u * 0.42) % 22.75) - 11.4, 3.125, 1.75));
+          pos = V(lerp(-3.2, -2, u / 3.3), 6.9, 14.6);
+          target = V(lerp(0.1, 0.3, u / 3.3), 4.5, 0.9);
+          aperture = 0.07;
+          S.aim.set(0, 3.4, 0.5);
+        }
+        S.shoot(pos, target, aperture, Math.max(1 - ease(seg(t, 0, 0.5)), ease(seg(t, 6.25, 6.65)) * (1 - ease(seg(t, 6.72, 7.2))), ease(seg(t, 9.55, 10))));
+        caps(t);
+      };
+    },
+  },
+  2: {
+    D: 8,
+    setup() {
+      const S = studio({ dark: true }), { steel, gold } = S.mats;
+      const rows = [-6.3, -4.75, -3.2, -1.65], hub = -3.975, front = 2.75;
+      const lay = (c, x, y, z) => { c.rotation.x = -PI / 2; c.position.set(x, y, z); return c; };
+      rows.forEach((z) => lay(S.chip(0.95, steel), -3.7, 0.14, z));
+      const inbound = rows.map((z) => S.thread([[-3.15, 0.1, z], [-2.3, 0.1, z], [-1.2, 0.1, lerp(z, hub, 0.62)], [-0.1, 0.1, hub]]));
+      const outbound = S.thread([[1.1, 0.1, hub], [4.3, 0.1, hub]], steel, 0.03);
+      S.mesh(new T.SphereGeometry(1.02, 96, 64), S.mats.lacquer, 0.5, 1.02, hub);
+      S.mesh(new T.TorusGeometry(1.03, 0.014, 12, 128), steel, 0.5, 1.02, hub).rotation.x = PI / 2;
+      const figure = (x, z, k) => { const R = S.robot(); R.g.scale.setScalar(k); R.g.position.set(x, 0, z); R.g.rotation.y = -0.5; return R; };
+      const others = [figure(4.75, hub - 0.7, 0.34), figure(5.6, hub - 0.2, 0.34)];
+      others.forEach((R) => { Object.values(R.parts).forEach((m) => m.color.set("#6f7176")); R.glow(0.12); R.pose({ nod: 0.18 }); });
+      lay(S.chip(1.6), -4.5, 0.2, front);
+      const direct = S.thread([[-3.55, 0.13, front], [4.2, 0.13, front]], gold, 0.05);
+      const atom = figure(4.65, front, 0.52);
+      atom.glow(1);
+      S.chip(0.42, gold, atom.well).position.z = 0.075;
+      const beadsIn = inbound.map(() => [S.bead(), S.bead()]), beadsOut = [0, 1, 2, 3].map(() => S.bead(0.055)), sent = [0, 1, 2].map(() => lay(S.chip(), 0, 0, 0));
+      const grey = "color:#b4b6bc";
+      const labels = [
+        ...["TI", "STMicro", "Infineon", "NXP"].map((x, i) => S.label(x, V(-4.4, 0.1, rows[i]), `${grey};transform:translate(-100%,-50%)`)),
+        S.label("Nvidia", V(0.5, 0, hub + 1.75), grey),
+        S.label("Robot makers", V(3.15, 0, hub + 0.95), grey),
+        S.label("Renesas", V(-2.35, 0, front + 0.95)),
+        S.label("Atom", V(3.2, 0, front + 0.95)),
+      ];
+      S.text("Others go through Nvidia.", "top:30px;font-size:33px;color:#b4b6bc");
+      S.text("Renesas goes direct.", "bottom:34px;font-size:42px");
+      return (t) => {
+        const u = t / 8, sway = Math.sin(u * 2 * PI);
+        beadsIn.forEach((pair, i) => pair.forEach((o, j) => S.travel(o, inbound[i], (u * 2 + j / 2 + i * 0.13) % 1)));
+        beadsOut.forEach((o, j) => S.travel(o, outbound, (u * 2 + j / 4) % 1));
+        sent.forEach((o, j) => S.travel(o, direct, (u + j / 3) % 1, 0.14, 0.62));
+        atom.pose({ turn: sway * 0.12 });
+        S.aim.set(0, 0, 0);
+        S.shoot(V(sway * 0.7, 15.2, 20.5), V(0.05, 0.35, -0.75), 0.1);
+        labels.forEach((f) => f());
+      };
+    },
+  },
+  3: {
+    D: 9,
+    poster: 1.7,
+    setup() {
+      const S = studio();
+      const caps = S.captions([["of a robot’s parts:<br>what Renesas<br>covers today.", 0.5, 3.4], ["of the robot<br>is what it wants next.", 4.9, 8.7]], "top:356px");
+      const num = document.createElement("div");
+      num.className = "num";
+      S.ui.append(num);
+      const R = S.robot();
+      R.g.position.x = 1.75;
+      R.glow(1);
+      S.chip(0.42, S.mats.gold, R.well).position.z = 0.075;
+      const order = [["torso"], ["shL", "shR"], ["thL", "thR"], ["hip"], ["uaL", "uaR"], ["faL", "faR"], ["snL", "snR"]];
+      return (t) => {
+        order.forEach((parts, i) => parts.forEach((k) => R.gild(k, i < 3 ? 1 : ease(seg(t, 3 + (i - 3) * 0.42, 3.9 + (i - 3) * 0.42)))));
+        R.g.rotation.y = lerp(-0.62, 0.42, (ease(t / 9) + t / 9) / 2);
+        R.pose({ turn: lerp(0.2, -0.2, t / 9), out: 0.09 });
+        num.innerHTML = `${Math.round(lerp(30, 70, ease(seg(t, 3.1, 5.1))))}<span>%</span>`;
+        num.style.opacity = ease(seg(t, 0.2, 1)) * (1 - ease(seg(t, 8.2, 8.7)));
+        S.aim.set(1.5, 3.2, 0);
+        S.shoot(V(-0.35, 5.1, 21.5), V(-0.1, 3.62, 0), 0.12, Math.max(1 - ease(seg(t, 0, 0.5)), ease(seg(t, 8.5, 9))));
+        caps(t);
+      };
+    },
+  },
+});
 </script>

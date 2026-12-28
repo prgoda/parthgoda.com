@@ -54,3 +54,41 @@
     animation: resume-cursor-blink 0.8s step-end infinite;
   }
 }
+
+/* Looping article diagrams. Unanimated state is the finished diagram, so reduced-motion readers lose nothing. */
+@media (prefers-reduced-motion: no-preference) {
+  .art-s1 { animation: art-in-1 12s ease-out infinite both; }
+  .art-s2 { animation: art-in-2 12s ease-out infinite both; }
+  .art-s3 { animation: art-in-3 12s ease-out infinite both; }
+  .art-s4 { animation: art-in-4 12s ease-out infinite both; }
+  .art-b1 { animation: art-fill-1 6s ease-out infinite both; }
+  .art-b2 { animation: art-fill-2 6s ease-out infinite both; }
+  .art-b3 { animation: art-fill-3 6s ease-out infinite both; }
+  .art-b4 { animation: art-fill-4 6s ease-out infinite both; }
+  .art-chip { animation: art-chip 12s ease-in-out infinite both; }
+  .art-walk { animation: art-walk 12s ease-in-out infinite both; }
+  .art-dot { animation: art-dot 3s linear infinite; }
+  .art-d2 { animation-delay: -1s; }
+  .art-d3 { animation-delay: -2s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-chip, .art-dot { display: none; }
+}
+
+@keyframes art-in-1 { 0%, 4% { opacity: 0; } 9%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes art-in-2 { 0%, 22% { opacity: 0; } 27%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes art-in-3 { 0%, 38% { opacity: 0; } 43%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes art-in-4 { 0%, 68% { opacity: 0; } 73%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes art-fill-1 { 0%, 5% { opacity: 0; } 10%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes art-fill-2 { 0%, 10% { opacity: 0; } 15%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes art-fill-3 { 0%, 15% { opacity: 0; } 20%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes art-fill-4 { 0%, 20% { opacity: 0; } 25%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes art-chip {
+  0%, 8% { transform: translateX(0); opacity: 0; }
+  10% { transform: translateX(0); opacity: 1; }
+  20% { transform: translateX(104px); opacity: 1; }
+  22%, 100% { transform: translateX(104px); opacity: 0; }
+}
+@keyframes art-walk { 0%, 43% { transform: translateX(0); } 66%, 100% { transform: translateX(230px); } }
+@keyframes art-dot { from { transform: translateX(0); } to { transform: translateX(192px); } }

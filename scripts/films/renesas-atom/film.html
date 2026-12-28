@@ -1,0 +1,137 @@
+<!doctype html>
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../studio.css" />
+<canvas id="c"></canvas>
+<div id="ui"></div>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import { T, V, ease, lerp, run, seg, studio } from "../studio.js";
+const { PI } = Math;
+
+run({
+  1: {
+    D: 10,
+    poster: 2.1,
+    setup() {
+      const S = studio();
+      const caps = S.captions([["Renesas brings<br>the chip.", 0.4, 3.5], ["Atom brings<br>the robot.", 4.1, 6.5], ["The idea: work in<br>Renesas’s own<br>factories.", 7, 9.8]]);
+      const R = S.robot(), C = S.chip(), A = new T.Group(), B = new T.Group();
+      S.scene.add(A, B);
+      S.plinth(-2.35, 2.1, 4.1, 0.62, A);
+      S.table(1.75, 3.11, B);
+      const row = [...Array(13)].map(() => S.wafer(0.5, B)), held = S.wafer(0.74, B);
+      return (t) => {
+        const plant = t >= 6.7;
+        A.visible = !plant;
+        B.visible = plant;
+        let pos, target, aperture;
+        if (!plant) {
+          const p = ease(seg(t, 2.7, 4.5)), wake = ease(seg(t, 4.6, 5.5)), m = ease(seg(t, 2.5, 4.7));
+          R.g.position.set(0, 0, 0);
+          R.g.rotation.y = -0.12;
+          R.pose({ nod: lerp(0.36, 0, wake), turn: lerp(0, -0.12, wake) });
+          R.glow(wake);
+          R.g.updateMatrixWorld(true);
+          const well = R.well.getWorldPosition(V()), q = R.well.getWorldQuaternion(new T.Quaternion()), out = V(0, 0, 1).applyQuaternion(q);
+          C.position.lerpVectors(V(-2.35, 4.74, 2.1), well.addScaledVector(out, lerp(0.9, 0.075, ease(seg(t, 3.8, 4.6)))), p);
+          C.position.y += Math.sin(p * PI) * 0.22;
+          C.quaternion.setFromEuler(new T.Euler(0, lerp(-0.55, 0.5, t / 3.6), 0)).slerp(q, p);
+          C.scale.setScalar(lerp(1, 0.42, p));
+          pos = V(lerp(-3.1, -2.2, m) + t * 0.05, lerp(5.15, 5.8, m), lerp(8.8, 10.6, m));
+          target = V(lerp(-1.62, -1.12, m), lerp(4.72, 5.42, m), lerp(2.1, 0.3, m));
+          aperture = lerp(0.1, 0.07, m);
+          S.aim.set(lerp(-1.5, 0, m), 3.4, lerp(1.5, 0, m));
+        } else {
+          const u = t - 6.7, l = ease(seg(t, 6.9, 8.9));
+          R.g.position.set(1.5, 0, 0);
+          R.g.rotation.y = -0.16;
+          R.pose({ armX: lerp(-0.3, -0.42, l), elbow: lerp(-1, -1.08, l), out: -0.04, inn: 0.12, curl: -0.04, nod: 0.32, turn: -0.05 });
+          R.glow(1);
+          R.g.updateMatrixWorld(true);
+          const [a, b] = R.arms.map((k) => k.h.localToWorld(V(0, -0.3, 0.02)));
+          held.position.copy(a.lerp(b, 0.5)).add(V(0, 0.085, 0.1));
+          held.rotation.set(lerp(0.02, 0.1, l), t * 0.12, 0);
+          C.position.copy(R.well.localToWorld(V(0, 0, 0.075)));
+          C.quaternion.copy(R.well.getWorldQuaternion(new T.Quaternion()));
+          C.scale.setScalar(0.42);
+          row.forEach((w, i) => w.position.set(((i * 1.75 + u * 0.42) % 22.75) - 11.4, 3.125, 1.75));
+          pos = V(lerp(-3.2, -2, u / 3.3), 6.9, 14.6);
+          target = V(lerp(0.1, 0.3, u / 3.3), 4.5, 0.9);
+          aperture = 0.07;
+          S.aim.set(0, 3.4, 0.5);
+        }
+        S.shoot(pos, target, aperture, Math.max(1 - ease(seg(t, 0, 0.5)), ease(seg(t, 6.25, 6.65)) * (1 - ease(seg(t, 6.72, 7.2))), ease(seg(t, 9.55, 10))));
+        caps(t);
+      };
+    },
+  },
+  2: {
+    D: 8,
+    setup() {
+      const S = studio({ dark: true }), { steel, gold } = S.mats;
+      const rows = [-6.3, -4.75, -3.2, -1.65], hub = -3.975, front = 2.75;
+      const lay = (c, x, y, z) => { c.rotation.x = -PI / 2; c.position.set(x, y, z); return c; };
+      rows.forEach((z) => lay(S.chip(0.95, steel), -3.7, 0.14, z));
+      const inbound = rows.map((z) => S.thread([[-3.15, 0.1, z], [-2.3, 0.1, z], [-1.2, 0.1, lerp(z, hub, 0.62)], [-0.1, 0.1, hub]]));
+      const outbound = S.thread([[1.1, 0.1, hub], [4.3, 0.1, hub]], steel, 0.03);
+      S.mesh(new T.SphereGeometry(1.02, 96, 64), S.mats.lacquer, 0.5, 1.02, hub);
+      S.mesh(new T.TorusGeometry(1.03, 0.014, 12, 128), steel, 0.5, 1.02, hub).rotation.x = PI / 2;
+      const figure = (x, z, k) => { const R = S.robot(); R.g.scale.setScalar(k); R.g.position.set(x, 0, z); R.g.rotation.y = -0.5; return R; };
+      const others = [figure(4.75, hub - 0.7, 0.34), figure(5.6, hub - 0.2, 0.34)];
+      others.forEach((R) => { Object.values(R.parts).forEach((m) => m.color.set("#6f7176")); R.glow(0.12); R.pose({ nod: 0.18 }); });
+      lay(S.chip(1.6), -4.5, 0.2, front);
+      const direct = S.thread([[-3.55, 0.13, front], [4.2, 0.13, front]], gold, 0.05);
+      const atom = figure(4.65, front, 0.52);
+      atom.glow(1);
+      S.chip(0.42, gold, atom.well).position.z = 0.075;
+      const beadsIn = inbound.map(() => [S.bead(), S.bead()]), beadsOut = [0, 1, 2, 3].map(() => S.bead(0.055)), sent = [0, 1, 2].map(() => lay(S.chip(), 0, 0, 0));
+      const grey = "color:#b4b6bc";
+      const labels = [
+        ...["TI", "STMicro", "Infineon", "NXP"].map((x, i) => S.label(x, V(-4.4, 0.1, rows[i]), `${grey};transform:translate(-100%,-50%)`)),
+        S.label("Nvidia", V(0.5, 0, hub + 1.75), grey),
+        S.label("Robot makers", V(3.15, 0, hub + 0.95), grey),
+        S.label("Renesas", V(-2.35, 0, front + 0.95)),
+        S.label("Atom", V(3.2, 0, front + 0.95)),
+      ];
+      S.text("Others go through Nvidia.", "top:30px;font-size:33px;color:#b4b6bc");
+      S.text("Renesas goes direct.", "bottom:34px;font-size:42px");
+      return (t) => {
+        const u = t / 8, sway = Math.sin(u * 2 * PI);
+        beadsIn.forEach((pair, i) => pair.forEach((o, j) => S.travel(o, inbound[i], (u * 2 + j / 2 + i * 0.13) % 1)));
+        beadsOut.forEach((o, j) => S.travel(o, outbound, (u * 2 + j / 4) % 1));
+        sent.forEach((o, j) => S.travel(o, direct, (u + j / 3) % 1, 0.14, 0.62));
+        atom.pose({ turn: sway * 0.12 });
+        S.aim.set(0, 0, 0);
+        S.shoot(V(sway * 0.7, 15.2, 20.5), V(0.05, 0.35, -0.75), 0.1);
+        labels.forEach((f) => f());
+      };
+    },
+  },
+  3: {
+    D: 9,
+    poster: 1.7,
+    setup() {
+      const S = studio();
+      const caps = S.captions([["of a robot’s parts:<br>what Renesas<br>covers today.", 0.5, 3.4], ["of the robot<br>is what it wants next.", 4.9, 8.7]], "top:356px");
+      const num = document.createElement("div");
+      num.className = "num";
+      S.ui.append(num);
+      const R = S.robot();
+      R.g.position.x = 1.75;
+      R.glow(1);
+      S.chip(0.42, S.mats.gold, R.well).position.z = 0.075;
+      const order = [["torso"], ["shL", "shR"], ["thL", "thR"], ["hip"], ["uaL", "uaR"], ["faL", "faR"], ["snL", "snR"]];
+      return (t) => {
+        order.forEach((parts, i) => parts.forEach((k) => R.gild(k, i < 3 ? 1 : ease(seg(t, 3 + (i - 3) * 0.42, 3.9 + (i - 3) * 0.42)))));
+        R.g.rotation.y = lerp(-0.62, 0.42, (ease(t / 9) + t / 9) / 2);
+        R.pose({ turn: lerp(0.2, -0.2, t / 9), out: 0.09 });
+        num.innerHTML = `${Math.round(lerp(30, 70, ease(seg(t, 3.1, 5.1))))}<span>%</span>`;
+        num.style.opacity = ease(seg(t, 0.2, 1)) * (1 - ease(seg(t, 8.2, 8.7)));
+        S.aim.set(1.5, 3.2, 0);
+        S.shoot(V(-0.35, 5.1, 21.5), V(-0.1, 3.62, 0), 0.12, Math.max(1 - ease(seg(t, 0, 0.5)), ease(seg(t, 8.5, 9))));
+        caps(t);
+      };
+    },
+  },
+});
+</script>

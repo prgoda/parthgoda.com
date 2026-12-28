@@ -1,6 +1,7 @@
 import { compileMDX } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
+import Film from "./Film";
 
 interface PostBodyProps {
   content: string;
@@ -9,6 +10,7 @@ interface PostBodyProps {
 export default async function PostBody({ content }: PostBodyProps) {
   const { content: rendered } = await compileMDX({
     source: content,
+    components: { Film },
     options: {
       mdxOptions: {
         remarkPlugins: [remarkGfm],

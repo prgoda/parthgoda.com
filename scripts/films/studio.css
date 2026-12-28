@@ -1,0 +1,9 @@
+@import "/node_modules/@fontsource-variable/playfair-display/index.css";
+@import "/node_modules/@fontsource-variable/inter/index.css";
+* { box-sizing: border-box; }
+body { margin: 0; width: 800px; height: 600px; overflow: hidden; position: relative; }
+canvas, #ui { position: absolute; inset: 0; width: 800px; height: 600px; }
+.cap { position: absolute; left: 48px; font: 500 38px/1.16 "Playfair Display Variable"; letter-spacing: -0.005em; }
+.lab { position: absolute; transform: translate(-50%, -50%); font: 500 25px "Inter Variable"; white-space: nowrap; }
+.num { position: absolute; left: 42px; top: 104px; font: 400 210px/1 "Playfair Display Variable"; letter-spacing: -0.045em; font-feature-settings: "lnum"; }
+.num span { font-size: 0.4em; vertical-align: 0.86em; margin-left: 0.1em; letter-spacing: 0; }

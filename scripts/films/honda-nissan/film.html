@@ -107,7 +107,7 @@ run({
     poster: 3.4,
     setup() {
       const S = studio(), cream = new T.Color("#d9ae62"), grey = new T.Color("#a9abb0");
-      const caps = S.captions([["US sales of Honda’s only<br>electric car, early 2026.", 0.6, 4.6], ["It is built by GM. Production<br>stops at the end of the year.", 5.1, 8.7]], "top:352px;font-size:34px");
+      const caps = S.captions([["US sales of Honda’s only<br>electric car, early 2026.", 0.6, 4.6], ["Built by GM. Production<br>ends this year.", 5.1, 8.7]], "top:352px;font-size:34px");
       const num = document.createElement("div");
       num.className = "num";
       num.style.top = "110px";
@@ -122,11 +122,11 @@ run({
         cars.push({ k, paint });
       }
       return (t) => {
-        const fall = ease(seg(t, 1.3, 3.1));
+        const fall = ease(seg(t, 1.5, 3.4));
         // Five of ten cars stand for a fall of roughly half.
         [9, 6, 5, 2, 1].forEach((n, i) => { const { paint } = cars[n], p = ease(seg(t, 1.3 + i * 0.32, 2.1 + i * 0.32)); paint.color.copy(cream).lerp(grey, p); paint.metalness = 1 - 0.8 * p; paint.roughness = lerp(0.25, 0.6, p); });
         num.innerHTML = `−${Math.round(48 * fall)}<span>%</span>`;
-        num.style.opacity = ease(seg(t, 1, 1.6)) * (1 - ease(seg(t, 8.2, 8.7)));
+        num.style.opacity = ease(seg(t, 1.6, 2.1)) * (1 - ease(seg(t, 8.2, 8.7)));
         S.aim.set(2, 0.5, -0.5);
         S.shoot(V(lerp(-1.4, 0.2, t / 9), 8.4, 21), V(0.05, 1.0, 0), 0.1, Math.max(1 - ease(seg(t, 0, 0.5)), ease(seg(t, 8.5, 9))));
         caps(t);
